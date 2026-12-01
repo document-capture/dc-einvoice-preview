@@ -41,6 +41,7 @@ The version is in the comment at the top of every generated file.
 | 1.0.4 | No change of the preview output; version bumped while testing Option A (customer hooks in a separate file of a zip – tested OK, not pursued, see `archive/option-a/`) |
 | 1.0.5 | Delivered file keeps the hooks guide (rules, parameters) and marks the end of the CUSTOMER HOOKS section |
 | 1.0.6 | Hooks guide written for customers (how to switch an example on, testing, taking over a new version) |
+| 1.0.7 | Hooks guide in the file points to the English and the German customer guide |
 
 ## Structure
 
@@ -57,7 +58,8 @@ dist/examples/          the demo stylesheets built from them (test plan, section
 tools/run-tests.ps1     runs all tests through both engines
 tools/get-saxon.ps1     downloads Saxon-HE 9.9.1.4 from NuGet (once per machine / CI run)
 tools/activate-hook-examples.py  switches commented hook examples on (tests, demo files)
-docs/Kundenanleitung-Anpassungen.md  customer handout (German): how to change the preview
+docs/Customer-Guide-Customization.md  customer guide (English): how to change the preview
+docs/Kundenanleitung-Anpassungen.md   the same guide in German - always update both
 TESTPLAN-BC.md          manual test plan in Business Central
 archive/option-a/       tested but not pursued: customer hooks as separate file in a zip
 VERSION, VERSION.lock   version (Major.ServicePack.Hotfix) and content hashes for auto bump
@@ -94,7 +96,7 @@ Windows PowerShell 5.1, Saxon cached):
 2. `tools/run-tests.ps1` – all tests in both engines; the report appears in the
    run summary, stylesheets and report are kept as run artifact.
 3. On `main` only: if there is no release `v<VERSION>` yet, it creates one with
-   `cii-preview.xsl`, `ubl-preview.xsl` and the customer handout attached; the
+   `cii-preview.xsl`, `ubl-preview.xsl` and both customer guides attached; the
    release text is the row of the version table below.
 
 So a new version is published by: change `src/`, run `python build.py` (bumps the
@@ -141,7 +143,9 @@ Customers change the preview **only in the delivered `.xsl`**, section
 **CUSTOMER HOOKS** at the top. There is no separate customer file: BC takes one
 `.xsl` per template, and Option A (separate file in a zip) is not pursued
 (`archive/option-a/`). Handout for customers and partners:
-`docs/Kundenanleitung-Anpassungen.md` (German).
+`docs/Customer-Guide-Customization.md` (English) and
+`docs/Kundenanleitung-Anpassungen.md` (German). The two guides have the same
+content: a change to one is always made in the other in the same commit.
 
 Every section of the preview calls one hook; each hook contains a commented
 example. Hook names are the same in both formats; the parameters differ

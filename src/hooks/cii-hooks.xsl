@@ -17,7 +17,8 @@
     documents and check them before using the file in production.
   - On a new version of this file, copy everything between "CUSTOMER HOOKS -
     START" and "CUSTOMER HOOKS - END" from your old file into the new one.
-  Guide (German): docs/Kundenanleitung-Anpassungen.md
+  Guide: docs/Customer-Guide-Customization.md (English),
+  docs/Kundenanleitung-Anpassungen.md (German)
 
   Parameters available in the document-level hooks:
     $doc  rsm:ExchangedDocument                      (number, date, notes)

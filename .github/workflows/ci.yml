@@ -85,8 +85,8 @@ jobs:
 
           **Upload:** ``cii-preview.xsl`` to the CII template (XRechnung CII, Factur-X/ZUGFeRD), ``ubl-preview.xsl`` to the UBL, Peppol and EHF templates. Select the file for Main Invoice and Main Cr. Memo.
 
-          Customer changes: section CUSTOMER HOOKS in the file, guide in ``Kundenanleitung-Anpassungen.md``.
+          Customer changes: section CUSTOMER HOOKS in the file, guide in ``Customer-Guide-Customization.md`` (English) and ``Kundenanleitung-Anpassungen.md`` (German).
           "@
           [IO.File]::WriteAllText("$PWD\notes.md", $notes, (New-Object Text.UTF8Encoding($false)))
-          gh release create "v$v" dist/cii-preview.xsl dist/ubl-preview.xsl docs/Kundenanleitung-Anpassungen.md --title "v$v" --notes-file notes.md --target $env:GITHUB_SHA
+          gh release create "v$v" dist/cii-preview.xsl dist/ubl-preview.xsl docs/Customer-Guide-Customization.md docs/Kundenanleitung-Anpassungen.md --title "v$v" --notes-file notes.md --target $env:GITHUB_SHA
           exit $LASTEXITCODE

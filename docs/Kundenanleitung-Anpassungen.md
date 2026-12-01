@@ -1,5 +1,7 @@
 # E-Rechnungs-Vorschau anpassen – Anleitung für Kunden und Partner
 
+*English version: [Customer-Guide-Customization.md](Customer-Guide-Customization.md)*
+
 Diese Anleitung beschreibt, wie Sie die HTML-Vorschau für E-Rechnungen in Continia
 Document Capture um eigene Felder erweitern, z. B. eine zusätzliche Spalte in der
 Positionstabelle oder ein Feld im Kopfbereich.
@@ -115,7 +117,7 @@ Hilfsfunktionen, die Sie in den Hooks nutzen können:
 
 ## Neue Version von Continia übernehmen
 
-Die Version steht klein am Ende jeder Vorschau („Vorschau-Version 1.0.6“) und im
+Die Version steht klein am Ende jeder Vorschau („Vorschau-Version 1.0.7“) und im
 Kommentar am Anfang der Datei.
 
 1. Öffnen Sie Ihre bisherige, angepasste Datei und die neue Datei von Continia.
@@ -127,5 +129,5 @@ Kommentar am Anfang der Datei.
 ## Support
 
 Geben Sie bei Rückfragen bitte immer die Vorschau-Version und das Format an
-(z. B. „XRechnung (UBL), Vorschau-Version 1.0.6“) und legen Sie, wenn möglich,
+(z. B. „XRechnung (UBL), Vorschau-Version 1.0.7“) und legen Sie, wenn möglich,
 die XML-Rechnung und Ihre geänderte `.xsl`-Datei bei.
