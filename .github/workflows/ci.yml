@@ -1,0 +1,92 @@
+# Build and test the preview stylesheets on every push and pull request.
+# On main: if VERSION has no release yet, publish GitHub release v<VERSION>
+# with the two stylesheets and the customer handout attached.
+#
+# Windows runner + Windows PowerShell 5.1: the Saxon-HE 9.9.1.4 net40 assemblies
+# (same engine as the DC FileAPI) and XslCompiledTransform run there unchanged.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-test-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Cache Saxon-HE 9.9.1.4
+        uses: actions/cache@v4
+        with:
+          path: tools/saxon-he-9.9.1.4
+          key: saxon-he-9.9.1.4-net40
+
+      - name: Get Saxon
+        shell: powershell
+        run: .\tools\get-saxon.ps1
+
+      - name: Build
+        shell: powershell
+        run: |
+          python build.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # build.py bumps VERSION when a stylesheet changed. In CI that means the
+          # change was committed without running the build locally.
+          git diff --exit-code -- VERSION VERSION.lock
+          if ($LASTEXITCODE) {
+            Write-Output '::error::Stylesheet changed without version bump. Run "python build.py" locally and commit VERSION and VERSION.lock.'
+            exit 1
+          }
+
+      - name: Test (Saxon 9.9 one and two steps, .NET XslCompiledTransform)
+        shell: powershell
+        run: |
+          .\tools\run-tests.ps1
+          $code = $LASTEXITCODE
+          Get-Content out\report.md -Encoding UTF8 | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          exit $code
+
+      - name: Upload stylesheets and test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dc-einvoice-preview
+          path: |
+            dist/cii-preview.xsl
+            dist/ubl-preview.xsl
+            out/report.md
+
+      - name: Release v<VERSION> (main only, once per version)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = (Get-Content VERSION -Raw).Trim()
+          # via cmd: the Actions powershell shell stops on native stderr output
+          cmd /c "gh release view v$v >nul 2>&1"
+          if ($LASTEXITCODE -eq 0) { Write-Output "Release v$v exists - nothing to do"; exit 0 }
+          $row = Select-String -Path README.md -Pattern "^\| $([regex]::Escape($v)) \| (.*) \|$" -Encoding UTF8 | Select-Object -First 1
+          $change = if ($row) { $row.Matches[0].Groups[1].Value } else { 'see README' }
+          $notes = @"
+          $change
+
+          **Upload:** ``cii-preview.xsl`` to the CII template (XRechnung CII, Factur-X/ZUGFeRD), ``ubl-preview.xsl`` to the UBL, Peppol and EHF templates. Select the file for Main Invoice and Main Cr. Memo.
+
+          Customer changes: section CUSTOMER HOOKS in the file, guide in ``Kundenanleitung-Anpassungen.md``.
+          "@
+          $notes | Out-File notes.md -Encoding utf8
+          gh release create "v$v" dist/cii-preview.xsl dist/ubl-preview.xsl docs/Kundenanleitung-Anpassungen.md --title "v$v" --notes-file notes.md --target $env:GITHUB_SHA
+          exit $LASTEXITCODE

@@ -1,5 +1,10 @@
 # dc-einvoice-preview
 
+[![CI](https://github.com/document-capture/dc-einvoice-preview/actions/workflows/ci.yml/badge.svg)](https://github.com/document-capture/dc-einvoice-preview/actions/workflows/ci.yml)
+
+**Download:** the stylesheets of every version are attached to the
+[Releases](https://github.com/document-capture/dc-einvoice-preview/releases).
+
 XSLT 1.0 stylesheets that turn e-invoices (CII and UBL) into a fast, readable HTML
 preview in Continia Document Capture for Business Central – replacing the slow
 KoSIT conversion chain. One self-contained `.xsl` per format, uploaded directly to
@@ -78,6 +83,22 @@ like `<b/>` is self-closed (breaks the HTML layout), or Saxon and .NET differ.
 New test file: drop the XML into `tests/<format>/` and run the tests. Files in other
 folders under `tests/` (or `-Extra`) are routed by their root element
 (`CrossIndustryInvoice` → cii, `Invoice`/`CreditNote` → ubl).
+
+### CI and releases
+
+`.github/workflows/ci.yml` runs on every push and pull request (Windows runner,
+Windows PowerShell 5.1, Saxon cached):
+
+1. `python build.py` – fails if `VERSION` / `VERSION.lock` change, i.e. a stylesheet
+   was changed and committed without running the build locally.
+2. `tools/run-tests.ps1` – all tests in both engines; the report appears in the
+   run summary, stylesheets and report are kept as run artifact.
+3. On `main` only: if there is no release `v<VERSION>` yet, it creates one with
+   `cii-preview.xsl`, `ubl-preview.xsl` and the customer handout attached; the
+   release text is the row of the version table below.
+
+So a new version is published by: change `src/`, run `python build.py` (bumps the
+Hotfix), add the row to the version table, commit, push to `main`.
 
 ## Rules for the stylesheets
 
