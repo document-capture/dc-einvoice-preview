@@ -1,0 +1,4 @@
+# Keep LF everywhere: build.py hashes the sources (VERSION.lock); CRLF checkouts
+# would change the hashes and bump the version without a real change.
+* text=auto eol=lf
+*.zip binary
