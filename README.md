@@ -32,8 +32,8 @@ The stylesheets are therefore written in **XSLT 1.0** and tested on both engines
 Should Continia Online ever change its Saxon version, the probe is the way to
 find out; XSLT 1.0 stylesheets keep working on any newer Saxon.
 
-Background and measurements (outside this repo): `../phase0-probe/README.md`
-(how BC calls stylesheets) and `../poc-xslt10/README.md` (XSLT 1.0 proof of concept).
+Background and measurements – how BC calls the stylesheets, the measured engine,
+why XSLT 1.0, why one file: [docs/background.md](docs/background.md).
 
 ## Formats
 
@@ -75,6 +75,7 @@ dist/examples/          the demo stylesheets built from them (test plan, section
 tools/run-tests.ps1     runs all tests through both engines
 tools/get-saxon.ps1     downloads Saxon-HE 9.9.1.4 from NuGet (once per machine / CI run)
 tools/activate-hook-examples.py  switches commented hook examples on (tests, demo files)
+docs/background.md      investigation results: how BC calls stylesheets, engine, design reasons
 docs/Customer-Guide-Customization.md  customer guide (English): how to change the preview
 docs/Kundenanleitung-Anpassungen.md   the same guide in German - always update both
 TESTPLAN-BC.md          manual test plan in Business Central
