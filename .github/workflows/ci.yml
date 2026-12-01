@@ -87,6 +87,6 @@ jobs:
 
           Customer changes: section CUSTOMER HOOKS in the file, guide in ``Kundenanleitung-Anpassungen.md``.
           "@
-          $notes | Out-File notes.md -Encoding utf8
+          [IO.File]::WriteAllText("$PWD\notes.md", $notes, (New-Object Text.UTF8Encoding($false)))
           gh release create "v$v" dist/cii-preview.xsl dist/ubl-preview.xsl docs/Kundenanleitung-Anpassungen.md --title "v$v" --notes-file notes.md --target $env:GITHUB_SHA
           exit $LASTEXITCODE
