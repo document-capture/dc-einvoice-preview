@@ -5,7 +5,7 @@
     tests\<format>\*.xml   ->  dist\<format>-preview.xsl  (build first: python build.py)
 
   Per file:
-    1. Saxon HE 9.9.1.4 (FileAPI), one step, stylesheet uploaded as .xsl
+    1. Saxon HE 9.9.1.4 (DC conversion service), one step, stylesheet uploaded as .xsl
     2. Saxon, two steps (same file as main and secondary) -> must equal step 1
     3. .NET XslCompiledTransform (in-BC route)
   Checks: no error, preview rendered (<main>), output is well-formed XML, no

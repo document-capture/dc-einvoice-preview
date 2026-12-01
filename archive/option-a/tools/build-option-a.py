@@ -7,7 +7,7 @@ dist/option-a/<format>-option-a-<name>.zip contains
   xrechnung-html.xsl     passthrough: BC runs this hard-coded file name as step 2 on
                          all templates whose code contains XRECH (src/package/)
 
-Works only where DC unpacks a zip (FileAPI); a single uploaded .xsl or the
+Works only where the DC conversion service unpacks a zip; a single uploaded .xsl or the
 in-BC route cannot resolve the include.
 Usage: python tools/build-option-a.py <format> <name> <customer-hooks.xsl>
 Versioning: the core file and the passthrough are tracked in VERSION.lock under

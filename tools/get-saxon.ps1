@@ -1,6 +1,6 @@
 <#
   Downloads Saxon-HE 9.9.1.4 (.NET, NuGet) – the engine of the Document Capture
-  FileAPI – into tools\saxon-he-9.9.1.4. Needed once per machine / CI run.
+  conversion service in Continia Online – into tools\saxon-he-9.9.1.4. Needed once per machine / CI run.
 #>
 $ErrorActionPreference = 'Stop'
 $target = Join-Path $PSScriptRoot 'saxon-he-9.9.1.4'

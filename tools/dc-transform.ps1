@@ -1,8 +1,9 @@
 <#
-  Local mirror of the Document Capture FileAPI conversion (XmlServices.TransformFromStream).
+  Local mirror of the Document Capture conversion service (Continia Online; the same
+  conversion is done on-prem by the DC FileAPI PTE, XmlServices.TransformFromStream).
   Production engine (probe 2026-11-30): Saxon HE 9.9.1.4 (.NET, IKVM) -> same DLLs in saxon-he-9.9.1.4\.
 
-  Each step runs like one FileAPI call: new temp folder, zip extracted (or single
+  Each step runs like one call of the conversion service: new temp folder, zip extracted (or single
   file written under the main name), main stylesheet compiled from file, source
   parsed from file, Xslt30Transformer.ApplyTemplates to a Serializer.
   Two-step templates (XRech-CII) call it twice; the output of step 1 is the XML of step 2.

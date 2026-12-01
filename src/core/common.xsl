@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Document Capture preview - shared library (all formats).
-  XSLT 1.0 only: runs on Saxon HE 9.9 (DC FileAPI) and .NET XslCompiledTransform (BC).
+  XSLT 1.0 only: runs on Saxon HE 9.9 (DC conversion service, Continia Online) and .NET XslCompiledTransform (BC).
   Contains: output settings, CSS (Continia colours), number/date helpers, code lists.
   Do not edit for customer changes - use the hooks file of the format.
 -->

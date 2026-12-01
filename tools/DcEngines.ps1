@@ -1,7 +1,7 @@
 <#
   Transformation engines of Document Capture, for local tests and CI. Dot-source it.
 
-  Invoke-DcSaxonStep  - mirrors the DC FileAPI (Saxon HE 9.9.1.4 .NET): new temp
+  Invoke-DcSaxonStep  - mirrors the DC conversion service (Continia Online, Saxon HE 9.9.1.4 .NET): new temp
                         folder per call, zip extracted / single file written under
                         the main name, compiled from file, source parsed from file.
   Invoke-DcXslt10     - mirrors the in-BC route (.NET XslCompiledTransform):

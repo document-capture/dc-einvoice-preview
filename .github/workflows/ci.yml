@@ -3,7 +3,8 @@
 # with the two stylesheets and the customer handout attached.
 #
 # Windows runner + Windows PowerShell 5.1: the Saxon-HE 9.9.1.4 net40 assemblies
-# (same engine as the DC FileAPI) and XslCompiledTransform run there unchanged.
+# (same engine as the DC conversion service in Continia Online) and
+# XslCompiledTransform run there unchanged.
 name: CI
 
 on:

@@ -8,15 +8,32 @@
 XSLT 1.0 stylesheets that turn e-invoices (CII and UBL) into a fast, readable HTML
 preview in Continia Document Capture for Business Central – replacing the slow
 KoSIT conversion chain. One self-contained `.xsl` per format, uploaded directly to
-the DC template; customers extend it through ten hooks. It runs on both engines:
+the DC template; customers extend it through ten hooks.
 
-| Engine | Where | Mirror in this repo |
+## Where the conversion runs
+
+Business Central itself does not transform the XML. Document Capture sends the
+e-invoice and the stylesheet to a conversion service and stores the HTML it gets
+back:
+
+| Setup | Conversion service | Engine |
 |---|---|---|
-| Saxon HE 9.9.1.4 (.NET) | DC FileAPI (today) | `tools/DcEngines.ps1` → `Invoke-DcSaxonStep` |
-| .NET `XslCompiledTransform` | inside BC via AL (possible future route) | `tools/DcEngines.ps1` → `Invoke-DcXslt10` |
+| **Standard Document Capture** | **Continia Online** (Continia's cloud services). The internals are not documented for us. | **Saxon HE 9.9.1.4 (.NET)** – measured with a probe stylesheet that reports its own processor (Phase 0, 2026-11-30/12-01) |
+| On-premises without online access | **DC FileAPI** – a separate per-tenant extension (PTE) by the author of this repo, not part of the Continia product. It hosts a local service that does the same conversion. | assumed to behave like Continia Online (.NET, Saxon); not measured separately |
+| Possible future route | inside BC via AL (.NET `XslCompiledTransform`, e.g. *XML DOM Management*) – no service at all | XSLT 1.0 only |
 
-Background and measurements: `../phase0-probe/README.md` (how BC calls stylesheets)
-and `../poc-xslt10/README.md` (XSLT 1.0 proof of concept).
+The stylesheets are therefore written in **XSLT 1.0** and tested on both engines:
+
+| Engine | Stands for | Mirror in this repo |
+|---|---|---|
+| Saxon HE 9.9.1.4 (.NET) | the DC conversion service (Continia Online; the FileAPI PTE) | `tools/DcEngines.ps1` → `Invoke-DcSaxonStep` |
+| .NET `XslCompiledTransform` | the possible in-BC route | `tools/DcEngines.ps1` → `Invoke-DcXslt10` |
+
+Should Continia Online ever change its Saxon version, the probe is the way to
+find out; XSLT 1.0 stylesheets keep working on any newer Saxon.
+
+Background and measurements (outside this repo): `../phase0-probe/README.md`
+(how BC calls stylesheets) and `../poc-xslt10/README.md` (XSLT 1.0 proof of concept).
 
 ## Formats
 
@@ -74,7 +91,7 @@ powershell -ExecutionPolicy Bypass -File tools\run-tests.ps1    # report: out\re
 ```
 
 `run-tests.ps1` checks every test XML:
-1. Saxon 9.9 (FileAPI), one step, stylesheet uploaded as .xsl
+1. Saxon 9.9 (DC conversion service), one step, stylesheet uploaded as .xsl
 2. Saxon, two steps (same file as main and secondary) – must give the same result
 3. .NET `XslCompiledTransform` (in-BC route)
 

@@ -9,7 +9,7 @@ updates do not touch it.
 Why it was not pursued:
 - There is no process in Business Central / Document Capture for handling and
   maintaining zip packages per customer; customers upload one `.xsl` per template.
-- It only works where DC unpacks a zip (FileAPI). A single uploaded `.xsl` and
+- It only works where the DC conversion service unpacks a zip. A single uploaded `.xsl` and
   the possible in-BC route (.NET `XslCompiledTransform`) cannot resolve the include.
 
 Decision: customer changes are made directly in the section **CUSTOMER HOOKS**
