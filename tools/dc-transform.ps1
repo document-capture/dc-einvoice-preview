@@ -1,6 +1,5 @@
 <#
-  Local mirror of the Document Capture conversion service (Continia Online; the same
-  conversion is done on-prem by the DC FileAPI PTE, XmlServices.TransformFromStream).
+  Local mirror of the Document Capture conversion service in Continia Online.
   Production engine (probe 2026-11-30): Saxon HE 9.9.1.4 (.NET, IKVM) -> same DLLs in saxon-he-9.9.1.4\.
 
   Each step runs like one call of the conversion service: new temp folder, zip extracted (or single

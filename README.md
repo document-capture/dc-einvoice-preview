@@ -13,20 +13,35 @@ the DC template; customers extend it through ten hooks.
 ## Where the conversion runs
 
 Business Central itself does not transform the XML. Document Capture sends the
-e-invoice and the stylesheet to a conversion service and stores the HTML it gets
-back:
+e-invoice and the stylesheet to the conversion service in **Continia Online** and
+stores the HTML it gets back as a blob with the document record:
 
-| Setup | Conversion service | Engine |
+```mermaid
+flowchart LR
+  XML["E-invoice XML<br/>arrives in DC"] --> TPL{"DC template<br/>by format"}
+  TPL -->|"XRECH-CII, Factur-X"| SC["cii-preview.xsl"]
+  TPL -->|"XRechnung UBL, Peppol, EHF"| SU["ubl-preview.xsl"]
+  SC --> SVC
+  SU --> SVC
+  subgraph SVC["Continia Online – conversion service"]
+    direction TB
+    S1["Step 1: XML → HTML<br/>Saxon HE 9.9 · XSLT 1.0"]
+    S2["Step 2, XRECH templates only:<br/>same file again<br/>HTML passed through unchanged"]
+    S1 -.-> S2
+  end
+  SVC --> HTML["HTML stored as blob<br/>with the document record"] --> VIEW["Preview in<br/>Business Central"]
+```
+
+| Route | Conversion | Engine |
 |---|---|---|
-| **Standard Document Capture** | **Continia Online** (Continia's cloud services). The internals are not documented for us. | **Saxon HE 9.9.1.4 (.NET)** – measured with a probe stylesheet that reports its own processor (Phase 0, 2026-11-30/12-01) |
-| On-premises without online access | **DC FileAPI** – a separate per-tenant extension (PTE) by the author of this repo, not part of the Continia product. It hosts a local service that does the same conversion. | assumed to behave like Continia Online (.NET, Saxon); not measured separately |
+| **Document Capture (today)** | **Continia Online** (Continia's cloud services); the internals are not documented for us | **Saxon HE 9.9.1.4 (.NET)** – measured with a probe stylesheet that reports its own processor (2026-11-30/12-01) |
 | Possible future route | inside BC via AL (.NET `XslCompiledTransform`, e.g. *XML DOM Management*) – no service at all | XSLT 1.0 only |
 
 The stylesheets are therefore written in **XSLT 1.0** and tested on both engines:
 
 | Engine | Stands for | Mirror in this repo |
 |---|---|---|
-| Saxon HE 9.9.1.4 (.NET) | the DC conversion service (Continia Online; the FileAPI PTE) | `tools/DcEngines.ps1` → `Invoke-DcSaxonStep` |
+| Saxon HE 9.9.1.4 (.NET) | the DC conversion service in Continia Online | `tools/DcEngines.ps1` → `Invoke-DcSaxonStep` |
 | .NET `XslCompiledTransform` | the possible in-BC route | `tools/DcEngines.ps1` → `Invoke-DcXslt10` |
 
 Should Continia Online ever change its Saxon version, the probe is the way to
@@ -83,6 +98,36 @@ archive/option-a/       tested but not pursued: customer hooks as separate file 
 VERSION, VERSION.lock   version (Major.ServicePack.Hotfix) and content hashes for auto bump
 ```
 
+How one stylesheet per format is built from the shared base:
+
+```mermaid
+flowchart LR
+  subgraph SRC["src/ (source, edited by us)"]
+    direction TB
+    COMMON["core/common.xsl<br/><b>shared base</b><br/>output settings · CSS (Continia colours)<br/>helpers: amount, date, Skonto<br/>code lists: VAT, payment means, units<br/>hint and footer texts"]
+    CII["core/cii.xsl<br/><b>CII layout</b><br/>XRechnung CII · Factur-X · ZUGFeRD"]
+    UBL["core/ubl.xsl<br/><b>UBL layout</b><br/>XRechnung UBL · Peppol · EHF"]
+    HC["hooks/cii-hooks.xsl<br/>10 empty hooks + examples"]
+    HU["hooks/ubl-hooks.xsl<br/>10 empty hooks + examples"]
+  end
+
+  BUILD{{"build.py<br/>merge into one file<br/>+ version (VERSION)"}}
+
+  subgraph DIST["dist/ (delivered, one file each)"]
+    direction TB
+    OC["<b>cii-preview.xsl</b><br/>① CUSTOMER HOOKS<br/>② CII layout<br/>③ shared base"]
+    OU["<b>ubl-preview.xsl</b><br/>① CUSTOMER HOOKS<br/>② UBL layout<br/>③ shared base"]
+  end
+
+  HC --> BUILD
+  CII --> BUILD
+  COMMON --> BUILD
+  HU --> BUILD
+  UBL --> BUILD
+  BUILD --> OC
+  BUILD --> OU
+```
+
 ## Build and test
 
 ```powershell
@@ -120,6 +165,19 @@ Windows PowerShell 5.1, Saxon cached):
 So a new version is published by: change `src/`, run `python build.py` (bumps the
 Hotfix), add the row to the version table, commit, push to `main`.
 
+```mermaid
+flowchart LR
+  E["Change in src/"] --> B["python build.py<br/>bumps 1.0.X"] --> T["run-tests.ps1<br/>Saxon 9.9 + .NET<br/>all test invoices"]
+  T --> P["commit + push<br/>to main"]
+  P --> CI
+  subgraph CI["GitHub Actions"]
+    direction TB
+    C1["build: version<br/>bump committed?"] --> C2["tests in<br/>both engines"] --> C3["release v1.0.X<br/>if new"]
+  end
+  CI --> R["GitHub Release<br/>2 stylesheets + 2 guides"]
+  R --> BC["Import the updated<br/>stylesheets to the DC<br/>master templates in BC"]
+```
+
 ## Rules for the stylesheets
 
 - XSLT/XPath **1.0** only: no `if-then-else`, `tokenize()`, `xsl:function`, `xsl:try`,
@@ -156,6 +214,16 @@ Templates without `XRECH` in the code (Peppol, EHF, …) run only the main style
 `FACTURAE` templates run it on a cleaned XML.
 
 ## Customer changes (hooks)
+
+```mermaid
+flowchart LR
+  D["Download<br/>*-preview.xsl<br/>from the release"] --> ED["Edit only<br/>CUSTOMER HOOKS<br/>e.g. switch on<br/>an example"]
+  ED --> TEST["Test company:<br/>upload, re-build<br/>previews, check"]
+  TEST -->|"error"| ED
+  TEST -->|"OK"| PROD["Production:<br/>upload<br/>footer shows<br/>Vorschau-Version"]
+  PROD -.->|"new version<br/>from Continia"| COPY["Copy own<br/>CUSTOMER HOOKS<br/>into the new file"]
+  COPY --> TEST
+```
 
 Customers change the preview **only in the delivered `.xsl`**, section
 **CUSTOMER HOOKS** at the top. There is no separate customer file: BC takes one
