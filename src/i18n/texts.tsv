@@ -1,0 +1,157 @@
+key	de	en	fr	nl
+lang	de	en	fr	nl
+dec	,	.	,	,
+grp	.	,	 	.
+datesep	.	/	/	-
+pct	 %	%	 %	 %
+:	: 	: 	 : 	: 
+hint	Diese Vorschau zeigt ausgewählte Rechnungsdaten. Maßgeblich ist die originale XML-Rechnung.	This preview shows selected invoice data. The original XML invoice is authoritative.	Cet aperçu affiche une sélection des données de la facture. Seule la facture XML originale fait foi.	Dit voorbeeld toont geselecteerde factuurgegevens. De originele XML-factuur is bepalend.
+footer	Diese Vorschau kann Rechnungsdaten unvollständig oder fehlerhaft darstellen. Wenden Sie sich bei Abweichungen, Fragen oder Änderungswünschen an Ihren Administrator und beziehen Sie sich dabei auf die originale XML-Rechnung.	This preview may show invoice data incompletely or incorrectly. If you notice discrepancies or have questions or change requests, please contact your administrator and refer to the original XML invoice.	Cet aperçu peut présenter les données de la facture de manière incomplète ou erronée. En cas d’écart, de question ou de demande de modification, veuillez contacter votre administrateur en vous référant à la facture XML originale.	Dit voorbeeld kan factuurgegevens onvolledig of onjuist weergeven. Neem bij afwijkingen, vragen of wijzigingsverzoeken contact op met uw beheerder en verwijs daarbij naar de originele XML-factuur.
+preview-version	Vorschau-Version	Preview version	Version de l’aperçu	Voorbeeldversie
+customized	kundenspezifisch	customized	personnalisée	aangepast
+preview	Vorschau	Preview	Aperçu	Voorbeeld
+no-preview	Für dieses Dokument ist keine Vorschau verfügbar	No preview is available for this document	Aucun aperçu n’est disponible pour ce document	Voor dit document is geen voorbeeld beschikbaar
+expected	erwartet	expected	attendu	verwacht
+found	gefunden	found	trouvé	gevonden
+e-invoice	E-Rechnung	E-invoice	Facture électronique	E-factuur
+invoice-date	Rechnungsdatum	Invoice date	Date de facture	Factuurdatum
+delivery-date	Liefer-/Leistungsdatum	Delivery date	Date de livraison	Leverdatum
+service-period	Leistungszeitraum	Service period	Période de prestation	Prestatieperiode
+doc-type	Rechnungsart	Document type	Type de document	Documentsoort
+currency	Währung	Currency	Devise	Valuta
+buyer-reference	Käuferreferenz	Buyer reference	Référence acheteur	Referentie koper
+seller	Rechnungssteller	Seller	Vendeur	Verkoper
+buyer	Rechnungsempfänger	Buyer	Acheteur	Koper
+payee	Zahlungsempfänger	Payee	Bénéficiaire du paiement	Begunstigde
+tax-rep	Steuervertreter	Tax representative	Représentant fiscal	Fiscaal vertegenwoordiger
+ship-to	Lieferanschrift	Delivery address	Adresse de livraison	Afleveradres
+vat-id	USt-IdNr.	VAT ID	N° TVA	Btw-nr.
+tax-number	Steuernummer	Tax number	Numéro fiscal	Fiscaal nummer
+identifier	Kennung	Identifier	Identifiant	Kenmerk
+register-no	Registernummer	Registration number	Numéro d’immatriculation	Registratienummer
+e-address	Elektronische Adresse	Electronic address	Adresse électronique	Elektronisch adres
+contact	Kontakt	Contact	Contact	Contactpersoon
+phone	Telefon	Phone	Téléphone	Telefoon
+email	E-Mail	Email	E-mail	E-mail
+net-amount	Nettobetrag	Net amount	Montant HT	Nettobedrag
+vat	Umsatzsteuer	VAT	TVA	Btw
+gross-amount	Bruttobetrag	Gross amount	Montant TTC	Brutobedrag
+amount-due	Zahlbetrag	Amount due	Montant à payer	Te betalen bedrag
+payment-terms	Zahlungsbedingungen	Payment terms	Conditions de paiement	Betalingsvoorwaarden
+due-date	Fällig am	Due date	Échéance	Vervaldatum
+mandate	Mandatsreferenz	Mandate reference	Référence du mandat	Machtigingskenmerk
+payment-reference	Verwendungszweck	Payment reference	Référence de paiement	Betalingskenmerk
+creditor-id	Gläubiger-ID	Creditor ID	Identifiant créancier	Incassant-ID
+payment-means	Zahlungsart	Payment means	Moyen de paiement	Betaalwijze
+account-holder	Kontoinhaber	Account holder	Titulaire du compte	Rekeninghouder
+account	Konto	Account	Compte	Rekening
+debited-account	Belastetes Konto (IBAN)	Debited account (IBAN)	Compte débité (IBAN)	Gedebiteerde rekening (IBAN)
+card	Karte	Card	Carte	Kaart
+amounts	Beträge	Amounts	Montants	Bedragen
+sum-lines	Summe Positionen netto	Sum of line net amounts	Total des lignes HT	Totaal regels netto
+sum-allowances	Summe Nachlässe	Sum of allowances	Total des remises	Totaal kortingen
+sum-charges	Summe Zuschläge	Sum of charges	Total des frais	Totaal toeslagen
+total-net	Gesamtbetrag netto	Total net amount	Total HT	Totaal netto
+total-gross	Gesamtbetrag brutto	Total gross amount	Total TTC	Totaal bruto
+prepaid	Vorauszahlung	Prepaid amount	Acompte versé	Vooruitbetaald bedrag
+rounding	Rundungsbetrag	Rounding amount	Arrondi	Afrondingsbedrag
+cash-discount	Skonto	Cash discount	Escompte	Betalingskorting
+within	bei Zahlung innerhalb von	if paid within	pour paiement sous	bij betaling binnen
+days	Tagen	days	jours	dagen
+late-interest	Verzugszinsen	Late payment interest	Intérêts de retard	Rente bij te late betaling
+from	ab	from	à partir de	vanaf
+days-after-due	Tagen nach Fälligkeit	days after the due date	jours après l’échéance	dagen na de vervaldatum
+base-amount	Basisbetrag	base amount	montant de base	basisbedrag
+vat-breakdown	Steueraufschlüsselung	VAT breakdown	Ventilation de la TVA	Btw-specificatie
+category	Kategorie	Category	Catégorie	Categorie
+rate	Satz	Rate	Taux	Tarief
+basis	Basis	Basis	Base	Grondslag
+tax	Steuer	Tax	Taxe	Belasting
+exemption-reason	Befreiungsgrund	Exemption reason	Motif d’exonération	Reden vrijstelling
+doc-allowances	Nachlässe und Zuschläge auf Belegebene	Document level allowances and charges	Remises et frais au niveau du document	Kortingen en toeslagen op documentniveau
+kind	Art	Type	Type	Soort
+reason	Grund	Reason	Motif	Reden
+percent	Prozent	Percent	Pourcentage	Percentage
+vat-short	USt.	VAT	TVA	Btw
+amount	Betrag	Amount	Montant	Bedrag
+charge	Zuschlag	Charge	Frais	Toeslag
+allowance	Nachlass	Allowance	Remise	Korting
+references	Referenzen	References	Références	Referenties
+order-no	Bestellnummer	Order number	Numéro de commande	Ordernummer
+sales-order-no	Auftragsnummer	Sales order number	Numéro de commande client	Verkoopordernummer
+contract-no	Vertragsnummer	Contract number	Numéro de contrat	Contractnummer
+project	Projekt	Project	Projet	Project
+despatch-advice	Lieferavis	Despatch advice	Avis d’expédition	Verzendbericht
+receiving-advice	Wareneingangsmeldung	Receiving advice	Avis de réception	Ontvangstbericht
+preceding-invoice	Vorausgegangene Rechnung	Preceding invoice	Facture précédente	Voorgaande factuur
+accounting-ref	Buchungsreferenz	Accounting reference	Référence comptable	Boekingsreferentie
+tender-lot	Vergabe-/Losnummer	Tender or lot reference	Référence d’appel d’offres ou de lot	Aanbestedings- of perceelreferentie
+object-id	Objektkennung	Object identifier	Identifiant d’objet	Objectkenmerk
+notes	Bemerkungen	Notes	Remarques	Opmerkingen
+attachments	Anlagen	Attachments	Pièces jointes	Bijlagen
+attachment-desc	Beschreibung	Description	Description	Omschrijving
+file-name	Dateiname	File name	Nom du fichier	Bestandsnaam
+file-type	Typ	Type	Type	Type
+file-size	Größe	Size	Taille	Grootte
+external-link	Externer Link	External link	Lien externe	Externe link
+not-embedded	nicht eingebettet	not embedded	non intégré	niet ingesloten
+invoice-lines	Rechnungspositionen	Invoice lines	Lignes de facture	Factuurregels
+pos	Pos.	No.	N°	Nr.
+item-no	Art.-Nr.	Item no.	Réf. article	Artikelnr.
+description	Bezeichnung	Description	Désignation	Omschrijving
+quantity	Menge	Quantity	Quantité	Aantal
+unit-price-net	Einzelpreis netto	Net unit price	Prix unitaire HT	Netto stuksprijs
+line-amount-net	Betrag netto	Net amount	Montant HT	Nettobedrag
+order-line	Bestellposition	Order line	Ligne de commande	Orderregel
+period	Zeitraum	Period	Période	Periode
+per	pro	per	par	per
+dt-invoice	Rechnung	Invoice	Facture	Factuur
+dt-credit-note	Gutschrift	Credit note	Avoir	Creditnota
+dt-corrected	Rechnungskorrektur	Corrected invoice	Facture rectificative	Gecorrigeerde factuur
+dt-partial	Teilrechnung	Partial invoice	Facture partielle	Deelfactuur
+dt-prepayment	Vorauszahlungsrechnung	Prepayment invoice	Facture d’acompte	Vooruitbetalingsfactuur
+dt-self-billed	Gutschriftsverfahren	Self-billed invoice	Autofacturation	Zelffacturering
+dt-875	Abschlagsrechnung (Bau)	Partial construction invoice	Facture de situation (construction)	Termijnfactuur (bouw)
+dt-876	Teilschlussrechnung (Bau)	Partial final construction invoice	Facture de situation finale partielle (construction)	Gedeeltelijke eindfactuur (bouw)
+dt-877	Schlussrechnung (Bau)	Final construction invoice	Facture finale (construction)	Eindfactuur (bouw)
+vc-S	Normalsatz	Standard rate	Taux normal	Standaardtarief
+vc-Z	Nullsatz	Zero rate	Taux zéro	Nultarief
+vc-E	Steuerbefreit	Exempt	Exonéré	Vrijgesteld
+vc-AE	Reverse Charge	Reverse charge	Autoliquidation	Btw verlegd
+vc-K	Innergemeinschaftliche Lieferung	Intra-community supply	Livraison intracommunautaire	Intracommunautaire levering
+vc-G	Ausfuhr	Export	Exportation	Export
+vc-O	Nicht steuerbar	Not subject to VAT	Non soumis à la TVA	Niet onderworpen aan btw
+vc-L	IGIC (Kanaren)	IGIC (Canary Islands)	IGIC (îles Canaries)	IGIC (Canarische Eilanden)
+pm-1	Nicht definiert	Not defined	Non défini	Niet gedefinieerd
+pm-10	Barzahlung	Cash	Espèces	Contant
+pm-20	Scheck	Cheque	Chèque	Cheque
+pm-30	Überweisung	Credit transfer	Virement	Overschrijving
+pm-42	Zahlung auf Bankkonto	Payment to bank account	Paiement sur compte bancaire	Betaling op bankrekening
+pm-48	Kartenzahlung	Bank card	Paiement par carte	Kaartbetaling
+pm-49	Lastschrift	Direct debit	Prélèvement	Incasso
+pm-54	Kreditkarte	Credit card	Carte de crédit	Creditcard
+pm-55	Debitkarte	Debit card	Carte de débit	Debetkaart
+pm-57	Dauerauftrag	Standing order	Ordre permanent	Periodieke overboeking
+pm-58	SEPA-Überweisung	SEPA credit transfer	Virement SEPA	SEPA-overschrijving
+pm-59	SEPA-Lastschrift	SEPA direct debit	Prélèvement SEPA	SEPA-incasso
+pm-68	Online-Zahlung	Online payment	Paiement en ligne	Online betaling
+pm-97	Verrechnung	Clearing between partners	Compensation	Verrekening
+pm-ZZZ	Sonstige	Other	Autre	Overig
+u-pcs	Stk	pcs	pce	st
+u-hour	Std	h	h	uur
+u-min	Min	min	min	min
+u-day	Tag	day	jour	dag
+u-week	Woche	week	semaine	week
+u-month	Monat	month	mois	maand
+u-year	Jahr	year	an	jaar
+u-set	Satz	set	lot	set
+u-pair	Paar	pair	paire	paar
+u-lump	pauschal	lump sum	forfait	forfaitair
+buyer-item-no	Käufer-Art.-Nr.	Buyer item no.	Réf. article acheteur	Artikelnr. koper
+origin-country	Ursprungsland	Country of origin	Pays d’origine	Land van herkomst
+department	Abteilung	Department	Service	Afdeling
+legal-form	Rechtsform	Legal form	Forme juridique	Rechtsvorm
+delivery	Lieferung	Delivery	Livraison	Levering
+lines-with-allowance	Positionen mit Nachlass	Lines with an allowance	Lignes avec remise	Regels met korting
+kb	KB	KB	Ko	KB
+mb	MB	MB	Mo	MB
