@@ -8,8 +8,13 @@ Positionstabelle oder ein Feld im Kopfbereich.
 
 | Datei | Formate | Document-Capture-Vorlage |
 |---|---|---|
-| `cii-preview.xsl` | XRechnung (CII), Factur-X, ZUGFeRD | CII-Vorlage (z. B. XRECH-CII) |
-| `ubl-preview.xsl` | XRechnung (UBL), Peppol BIS 3, EHF | UBL-, Peppol- und EHF-Vorlagen |
+| `cii-preview-‹lang›.xsl` | XRechnung (CII), Factur-X, ZUGFeRD | CII-Vorlage (z. B. XRECH-CII) |
+| `ubl-preview-‹lang›.xsl` | XRechnung (UBL), Peppol BIS 3, EHF | UBL-, Peppol- und EHF-Vorlagen |
+
+‹lang› ist die Sprache der Vorschau: `de` Deutsch, `en` Englisch, `fr` Französisch,
+`nl` Niederländisch. Texte, Zahlen (1.234,50) und Datumsangaben (31.12.2026) richten
+sich nach der Sprache. Die Sprache wird je Vorlage gewählt, indem Sie die Datei
+dieser Sprache hochladen; sie kann nicht je Business-Central-Benutzer abweichen.
 
 ## Das Wichtigste in Kürze
 
@@ -25,7 +30,7 @@ Positionstabelle oder ein Feld im Kopfbereich.
 
 Beispiel: zusätzliche Spalte „Käufer-Art.-Nr.“ in der Positionstabelle.
 
-1. Kopieren Sie `cii-preview.xsl` und öffnen Sie die Kopie in einem Texteditor
+1. Kopieren Sie `cii-preview-de.xsl` (oder die Datei Ihrer Sprache) und öffnen Sie die Kopie in einem Texteditor
    (z. B. Visual Studio Code oder Notepad++, **nicht** Word).
 2. Suchen Sie `hook-line-head`. Der Hook sieht so aus:
 
@@ -75,7 +80,7 @@ Beispiel: zusätzliche Spalte „Käufer-Art.-Nr.“ in der Positionstabelle.
 Die Beispiele zeigen das Muster. Für ein eigenes Feld tauschen Sie den Pfad zum
 XML-Element und die Beschriftung aus. Häufige Felder:
 
-| Feld | CII (`cii-preview.xsl`) | UBL (`ubl-preview.xsl`) |
+| Feld | CII (`cii-preview-‹lang›.xsl`) | UBL (`ubl-preview-‹lang›.xsl`) |
 |---|---|---|
 | Bestellnummer | `$agr/ram:BuyerOrderReferencedDocument/ram:IssuerAssignedID` | `$doc/cac:OrderReference/cbc:ID` |
 | Projekt | `$agr/ram:SpecifiedProcuringProject/ram:ID` | `$doc/cac:ProjectReference/cbc:ID` |
@@ -88,8 +93,11 @@ Hilfsfunktionen, die Sie in den Hooks nutzen können:
 | Aufruf | Ergebnis |
 |---|---|
 | `<xsl:call-template name="meta">` mit `label` und `value` | Feld im Kopfbereich wie „Rechnungsdatum“ |
-| `<xsl:call-template name="amt">` mit `v` | Betrag im deutschen Format (1.234,50) |
-| `<xsl:call-template name="date">` mit `d` | Datum im Format TT.MM.JJJJ |
+| `<xsl:call-template name="amt">` mit `v` | Betrag im Zahlenformat der Sprache der Datei |
+| `<xsl:call-template name="date">` mit `d` | Datum im Datumsformat der Sprache der Datei |
+
+Selbst geschriebene Beschriftungen erscheinen genau so, wie Sie sie schreiben –
+schreiben Sie sie in der Sprache der Datei.
 
 ## Regeln
 
@@ -117,10 +125,11 @@ Hilfsfunktionen, die Sie in den Hooks nutzen können:
 
 ## Neue Version von Continia übernehmen
 
-Die Version steht klein am Ende jeder Vorschau („Vorschau-Version 1.0.7“) und im
+Die Version steht klein am Ende jeder Vorschau („Vorschau-Version 1.0.8“) und im
 Kommentar am Anfang der Datei.
 
-1. Öffnen Sie Ihre bisherige, angepasste Datei und die neue Datei von Continia.
+1. Öffnen Sie Ihre bisherige, angepasste Datei und die neue Datei von Continia
+   **in derselben Sprache**.
 2. Kopieren Sie in Ihrer alten Datei alles zwischen
    `CUSTOMER HOOKS (edit here) - START` und `CUSTOMER HOOKS - END`.
 3. Ersetzen Sie in der neuen Datei denselben Abschnitt damit.
@@ -129,5 +138,5 @@ Kommentar am Anfang der Datei.
 ## Support
 
 Geben Sie bei Rückfragen bitte immer die Vorschau-Version und das Format an
-(z. B. „XRechnung (UBL), Vorschau-Version 1.0.7“) und legen Sie, wenn möglich,
+(z. B. „XRechnung (UBL), Vorschau-Version 1.0.8, Deutsch“) und legen Sie, wenn möglich,
 die XML-Rechnung und Ihre geänderte `.xsl`-Datei bei.

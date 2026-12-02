@@ -1,8 +1,9 @@
-# BC test plan – e-invoice previews (v1.0.2)
+# BC test plan – e-invoice previews (v1.0.8)
 
 **Setup:**
-- Upload `dist/cii-preview.xsl` **directly** to the **XRech-CII** template, and
-  `dist/ubl-preview.xsl` to the **UBL** template(s): XRechnung UBL and Peppol BIS 3.
+- Upload `dist/cii-preview-de.xsl` **directly** to the **XRech-CII** template, and
+  `dist/ubl-preview-de.xsl` to the **UBL** template(s): XRechnung UBL, Peppol BIS 3, EHF.
+  Sections A–C use the German files; section D switches the language.
   If asked, select the file for both Main Invoice and Main Cr. Memo.
 - No secondary stylesheet.
 - Then import each file below as a **new** document and open the preview.
@@ -44,7 +45,7 @@
 | A20 | `factur-x.xml` | L | **Factur-X** | 380 | Compare with the old preview | Same content | |
 | A21 | `xrechnung.xml` | L | Peppol CII (XRechnung) | 380 | **New in v1.0.1:** payment terms `#SKONTO#TAGE=30#PROZENT=3.00#` | "Skonto: 3 % bei Zahlung innerhalb von 30 Tagen" | |
 
-## B – UBL documents (`ubl-preview.xsl`, new in v1.0.1)
+## B – UBL documents (`ubl-preview-de.xsl`)
 
 | # | File | Folder | Format | Type | What to check | Expected | Result |
 |---|---|---|---|---|---|---|---|
@@ -58,7 +59,7 @@
 | B8 | `kosit-01.18a-INVOICE_ubl.xml` | U | XRechnung 3.0 UBL | **384** | Corrected invoice | Title "Rechnungskorrektur" | |
 | B9 | `kosit-04.01a-INVOICE_ubl.xml` | U | XRechnung **Extension** | 380 | Sub-lines (`SubInvoiceLine`) | Sub-lines below their line, Pos. starts with "↳" | |
 | B10 | `kosit-02.05a-INVOICE_ubl.xml` | U | XRechnung 3.0 UBL | 380 | Many lines | Line table complete | |
-| B11 | `Invoice_FR2612850.xml` | L | UBL, French CTC extended | 380 | DC picks the **EHF** template (seen 2026-12-01). Upload `ubl-preview.xsl` to the EHF template too | Header "E-Rechnung (UBL)", title "Rechnung FR2612850" | |
+| B11 | `Invoice_FR2612850.xml` | L | UBL, French CTC extended | 380 | DC picks the **EHF** template (seen 2026-12-01). Upload `ubl-preview-de.xsl` to the EHF template too | Header "E-Rechnung (UBL)", title "Rechnung FR2612850" | |
 | B12 | *Optional:* a UBL file on the CII template (or CII on UBL) | – | – | – | Wrong format reaches the stylesheet | Message "Für dieses Dokument ist keine Vorschau verfügbar (erwartet: …)", no error | |
 
 ## C – Customer extensions (hooks)
@@ -68,8 +69,8 @@ A customer (or partner) adds fields to the preview by editing only the section
 commented example. To switch one on, delete the line that starts with
 `<!-- Example:` and the matching `-->` below the code, then save and upload.
 
-Test as a customer would: start from a copy of `dist/cii-preview.xsl`
-(or `dist/ubl-preview.xsl`), edit it in a text editor, upload it to the template
+Test as a customer would: start from a copy of `dist/cii-preview-de.xsl`
+(or `dist/ubl-preview-de.xsl`), edit it in a text editor, upload it to the template
 and re-build the preview of the test document. Reference results with these
 examples switched on: `dist/examples/cii-preview-demo.xsl` and
 `dist/examples/ubl-preview-demo.xsl` (upload them if you only want to see the result).
@@ -79,12 +80,27 @@ examples switched on: `dist/examples/cii-preview-demo.xsl` and
 | C1 | **Extra column:** switch on the examples in `hook-line-head` **and** `hook-line-cells` (always both) | A8 (CII) | New last column "Käufer-Art.-Nr." in the line table; line 1 shows 5034 | |
 | C2 | **Extra header field:** switch on the example in `hook-header-meta` | A8 (CII) | "Bestellnummer 65002278" next to the invoice date | |
 | C3 | **Extra text below the item:** switch on the example in `hook-line-description` | A8 (CII) | "Ursprungsland: DE" below the item name of line 1 | |
-| C4 | C1–C3 in `ubl-preview.xsl` | B2 (UBL) | Same three changes as in C1–C3 | |
+| C4 | C1–C3 in `ubl-preview-de.xsl` | B2 (UBL) | Same three changes as in C1–C3 | |
 | C5 | **Customer mistake:** in `hook-line-cells`, delete one closing tag (e.g. `</td>`) and upload | A8 | Note what BC does: upload refused, error message in the preview, or no preview. This is what a customer sees after a typo | |
 | C6 | **Only one half of a column:** switch on `hook-line-head` but not `hook-line-cells` | A8 | Header has one column more than the rows: table still readable, last header cell without values | |
-| C7 | Upload the standard `cii-preview.xsl` again and re-build the preview | A8 | Standard preview without the extra fields | |
+| C7 | Upload the standard `cii-preview-de.xsl` again and re-build the preview | A8 | Standard preview without the extra fields | |
+
+## D – Languages and attachments (new in v1.0.8)
+
+Upload the file of the language to the template, re-build the preview of the
+test document, then switch back to German (D7).
+
+| # | Upload | Test file | Expected | Result |
+|---|---|---|---|---|
+| D1 | `cii-preview-en.xsl` (CII template) | A8 | English labels ("Invoice date", "Net amount", "Invoice lines"); amounts `10,781.25 EUR`; dates `13/04/2018`; footer "Preview version 1.0.8" | |
+| D2 | `cii-preview-fr.xsl` | A8 | French labels ("Date de facture", "Montant HT"); amounts `10 781,25 EUR`; dates `13/04/2018`; colon with space ("Échéance : …") | |
+| D3 | `cii-preview-nl.xsl` | A8 | Dutch labels ("Factuurdatum", "Nettobedrag"); amounts `10.781,25 EUR`; dates `13-04-2018` | |
+| D4 | `ubl-preview-en.xsl` (UBL template) | B3 | Title "Credit note", header "XRechnung (UBL)" | |
+| D5 | `cii-preview-de.xsl` | A8 | Section **Anlagen (2)** before the line table: `01_15_Anhang_01.pdf` and `01_15_Anhang_02.pdf`, `application/pdf`, `147 KB`, each with "Externer Link: https://xeinkauf.de/xrechnung/" | |
+| D6 | `ubl-preview-de.xsl` | B2 | Same **Anlagen (2)** list as D5 | |
+| D7 | `cii-preview-de.xsl` / `ubl-preview-de.xsl` again | A8 | German preview as before (plus the attachments section) | |
 
 **Please send back:**
-- the HTML from BC (`D0000xx.html`) for C1–C4 and any case that fails
+- the HTML from BC (`D0000xx.html`) for D1–D6 and any case that fails
 - for C5: a screenshot or the exact error text
 - the time measured for A3

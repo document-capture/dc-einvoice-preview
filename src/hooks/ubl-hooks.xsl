@@ -50,7 +50,7 @@
     <!-- Example: order number of the buyer
     <xsl:if test="normalize-space($doc/cac:OrderReference/cbc:ID) != ''">
       <xsl:call-template name="meta">
-        <xsl:with-param name="label">Bestellnummer</xsl:with-param>
+        <xsl:with-param name="label">[[order-no]]</xsl:with-param>
         <xsl:with-param name="value" select="string($doc/cac:OrderReference/cbc:ID)"/>
       </xsl:call-template>
     </xsl:if>
@@ -63,7 +63,7 @@
     <xsl:param name="role"/>
     <!-- Example: legal form, only in the seller box
     <xsl:if test="$role = 'AccountingSupplierParty' and normalize-space(cac:PartyLegalEntity/cbc:CompanyLegalForm) != ''">
-      <p><small>Rechtsform: </small><xsl:value-of select="cac:PartyLegalEntity/cbc:CompanyLegalForm"/></p>
+      <p><small>[[legal-form]][[:]]</small><xsl:value-of select="cac:PartyLegalEntity/cbc:CompanyLegalForm"/></p>
     </xsl:if>
     -->
   </xsl:template>
@@ -73,7 +73,7 @@
     <xsl:param name="doc"/><xsl:param name="sum"/><xsl:param name="cur"/>
     <!-- Example: delivery date as own box
     <xsl:if test="normalize-space($doc/cac:Delivery/cbc:ActualDeliveryDate) != ''">
-      <div class="box"><h2>Lieferung</h2>
+      <div class="box"><h2>[[delivery]]</h2>
         <p><xsl:call-template name="date"><xsl:with-param name="d" select="$doc/cac:Delivery/cbc:ActualDeliveryDate"/></xsl:call-template></p>
       </div>
     </xsl:if>
@@ -85,7 +85,7 @@
     <xsl:param name="doc"/><xsl:param name="sum"/><xsl:param name="cur"/>
     <!-- Example: prepaid amount
     <xsl:if test="$sum/cbc:PrepaidAmount">
-      <div><small>Vorauszahlung</small><strong><xsl:call-template name="amt"><xsl:with-param name="v" select="$sum/cbc:PrepaidAmount"/></xsl:call-template><xsl:value-of select="concat(' ', $cur)"/></strong></div>
+      <div><small>[[prepaid]]</small><strong><xsl:call-template name="amt"><xsl:with-param name="v" select="$sum/cbc:PrepaidAmount"/></xsl:call-template><xsl:value-of select="concat(' ', $cur)"/></strong></div>
     </xsl:if>
     -->
   </xsl:template>
@@ -95,7 +95,7 @@
     <xsl:param name="doc"/><xsl:param name="sum"/><xsl:param name="cur"/>
     <!-- Example: payee name
     <xsl:if test="normalize-space($doc/cac:PayeeParty/cac:PartyName/cbc:Name) != ''">
-      <p><small>Zahlungsempfänger: </small><xsl:value-of select="$doc/cac:PayeeParty/cac:PartyName/cbc:Name"/></p>
+      <p><small>[[payee]][[:]]</small><xsl:value-of select="$doc/cac:PayeeParty/cac:PartyName/cbc:Name"/></p>
     </xsl:if>
     -->
   </xsl:template>
@@ -105,7 +105,7 @@
     <xsl:param name="doc"/><xsl:param name="sum"/><xsl:param name="cur"/>
     <!-- Example: project reference
     <xsl:if test="normalize-space($doc/cac:ProjectReference/cbc:ID) != ''">
-      <div class="box"><h2>Projekt</h2><p><xsl:value-of select="$doc/cac:ProjectReference/cbc:ID"/></p></div>
+      <div class="box"><h2>[[project]]</h2><p><xsl:value-of select="$doc/cac:ProjectReference/cbc:ID"/></p></div>
     </xsl:if>
     -->
   </xsl:template>
@@ -113,7 +113,7 @@
   <!-- Invoice lines: extra column header. Must match hook-line-cells (same number of columns). -->
   <xsl:template name="hook-line-head">
     <!-- Example: buyer's item number
-    <th class="l">Käufer-Art.-Nr.</th>
+    <th class="l">[[buyer-item-no]]</th>
     -->
   </xsl:template>
 
@@ -128,7 +128,7 @@
   <xsl:template name="hook-line-description">
     <!-- Example: country of origin
     <xsl:if test="normalize-space(cac:Item/cac:OriginCountry/cbc:IdentificationCode) != ''">
-      <small>Ursprungsland: <xsl:value-of select="cac:Item/cac:OriginCountry/cbc:IdentificationCode"/></small>
+      <small>[[origin-country]][[:]]<xsl:value-of select="cac:Item/cac:OriginCountry/cbc:IdentificationCode"/></small>
     </xsl:if>
     -->
   </xsl:template>
@@ -137,7 +137,7 @@
   <xsl:template name="hook-after-lines">
     <xsl:param name="doc"/><xsl:param name="sum"/><xsl:param name="cur"/>
     <!-- Example: number of invoice lines with an allowance
-    <div class="box"><p><small>Positionen mit Nachlass: </small><xsl:value-of select="count($doc/cac:InvoiceLine[cac:AllowanceCharge] | $doc/cac:CreditNoteLine[cac:AllowanceCharge])"/></p></div>
+    <div class="box"><p><small>[[lines-with-allowance]][[:]]</small><xsl:value-of select="count($doc/cac:InvoiceLine[cac:AllowanceCharge] | $doc/cac:CreditNoteLine[cac:AllowanceCharge])"/></p></div>
     -->
   </xsl:template>
 

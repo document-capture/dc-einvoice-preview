@@ -19,8 +19,8 @@ stores the HTML it gets back as a blob with the document record:
 ```mermaid
 flowchart LR
   XML["E-invoice XML<br/>arrives in DC"] --> TPL{"DC template<br/>by format"}
-  TPL -->|"XRECH-CII, Factur-X"| SC["cii-preview.xsl"]
-  TPL -->|"XRechnung UBL, Peppol, EHF"| SU["ubl-preview.xsl"]
+  TPL -->|"XRECH-CII, Factur-X"| SC["cii-preview-‹lang›.xsl"]
+  TPL -->|"XRechnung UBL, Peppol, EHF"| SU["ubl-preview-‹lang›.xsl"]
   SC --> SVC
   SU --> SVC
   subgraph SVC["Continia Online – conversion service"]
@@ -54,8 +54,18 @@ why XSLT 1.0, why one file: [docs/background.md](docs/background.md).
 
 | Format | Output | Status |
 |---|---|---|
-| CII (XRechnung CII, Factur-X, ZUGFeRD) | `dist/cii-preview.xsl` | ready, tested in BC |
-| UBL (XRechnung UBL, Peppol BIS 3, EHF; Invoice and CreditNote, also in an SBDH envelope) | `dist/ubl-preview.xsl` | ready, tested in BC |
+| CII (XRechnung CII, Factur-X, ZUGFeRD) | `dist/cii-preview-‹lang›.xsl` | ready, tested in BC |
+| UBL (XRechnung UBL, Peppol BIS 3, EHF; Invoice and CreditNote, also in an SBDH envelope) | `dist/ubl-preview-‹lang›.xsl` | ready, tested in BC |
+
+**Languages:** every format is built in German (`de`), English (`en`), French (`fr`)
+and Dutch (`nl`) – e.g. `cii-preview-en.xsl`. Texts, number format (1.234,50 /
+1,234.50 / 1 234,50) and date format (31.12.2026 / 31/12/2026 / 31-12-2026) follow
+the language. The language is fixed per file, i.e. per DC template; Document
+Capture passes no parameters to the stylesheet, so it cannot follow the BC user.
+
+**Attachments:** supporting documents of the invoice (embedded files and external
+links) are listed in their own section with file name, type and size. The
+files themselves are not shown or downloadable in the preview.
 
 ## Versions
 
@@ -74,6 +84,7 @@ The version is in the comment at the top of every generated file.
 | 1.0.5 | Delivered file keeps the hooks guide (rules, parameters) and marks the end of the CUSTOMER HOOKS section |
 | 1.0.6 | Hooks guide written for customers (how to switch an example on, testing, taking over a new version) |
 | 1.0.7 | Hooks guide in the file points to the English and the German customer guide |
+| 1.0.8 | Preview in German, English, French and Dutch: one file per format and language (`<format>-preview-<lang>.xsl`, texts in `src/i18n/texts.tsv`); new section listing the attachments (file name, type, size, external link) |
 
 ## Structure
 
@@ -82,7 +93,9 @@ src/core/common.xsl     shared library: output, CSS (Continia colours), helpers,
 src/core/cii.xsl        CII rendering, calls a hook in every section
 src/core/ubl.xsl        UBL rendering (Invoice + CreditNote), same layout and hooks
 src/hooks/<format>-hooks.xsl customer hooks: empty templates with commented examples
-build.py                merges hooks + core + common into dist/<format>-preview.xsl
+src/i18n/texts.tsv      all texts of the preview: one row per key, columns de / en / fr / nl
+build.py                merges hooks + core + common and inserts the texts:
+                        dist/<format>-preview-<lang>.xsl (2 formats x 4 languages)
 tests/<format>/*.xml    test documents (public examples only - no real customer invoices)
 tests/example-xml/      local samples, may be real invoices: git-ignored, format detected by root element
 examples/               customer hooks demo files (column, header field, item text switched on)
@@ -111,14 +124,16 @@ flowchart LR
     HU["hooks/ubl-hooks.xsl<br/>10 empty hooks + examples"]
   end
 
-  BUILD{{"build.py<br/>merge into one file<br/>+ version (VERSION)"}}
+  TEXTS["i18n/texts.tsv<br/><b>texts</b> de · en · fr · nl<br/>number and date format"]
+  BUILD{{"build.py<br/>merge into one file<br/>per format and language<br/>+ version (VERSION)"}}
 
   subgraph DIST["dist/ (delivered, one file each)"]
     direction TB
-    OC["<b>cii-preview.xsl</b><br/>① CUSTOMER HOOKS<br/>② CII layout<br/>③ shared base"]
-    OU["<b>ubl-preview.xsl</b><br/>① CUSTOMER HOOKS<br/>② UBL layout<br/>③ shared base"]
+    OC["<b>cii-preview-de/en/fr/nl.xsl</b><br/>① CUSTOMER HOOKS<br/>② CII layout<br/>③ shared base"]
+    OU["<b>ubl-preview-de/en/fr/nl.xsl</b><br/>① CUSTOMER HOOKS<br/>② UBL layout<br/>③ shared base"]
   end
 
+  TEXTS --> BUILD
   HC --> BUILD
   CII --> BUILD
   COMMON --> BUILD
@@ -159,7 +174,8 @@ Windows PowerShell 5.1, Saxon cached):
 2. `tools/run-tests.ps1` – all tests in both engines; the report appears in the
    run summary, stylesheets and report are kept as run artifact.
 3. On `main` only: if there is no release `v<VERSION>` yet, it creates one with
-   `cii-preview.xsl`, `ubl-preview.xsl` and both customer guides attached; the
+   the 8 stylesheets (`cii-preview-<lang>.xsl`, `ubl-preview-<lang>.xsl`) and both
+   customer guides attached; the
    release text is the row of the version table below.
 
 So a new version is published by: change `src/`, run `python build.py` (bumps the
@@ -186,6 +202,10 @@ flowchart LR
   in-BC route cannot resolve files) – `build.py` merges everything into one file.
 - Output is well-formed XML without DOCTYPE, so the file also works as step 1 of a
   two-step template; HTML input (a previous step) is passed through unchanged.
+- No visible text directly in the XSL: write `[[key]]` and add the key with all four
+  languages to `src/i18n/texts.tsv` (no straight quotes; use ’). The build fails
+  on unknown keys or missing translations; the tests fail on German labels in
+  other languages.
 - Never output an element that can be empty except `td`/`th`: guard it with
   `xsl:if test="normalize-space(...) != ''"`.
 
@@ -196,8 +216,9 @@ existing one; BC then offers to re-build the preview of all non-registered
 documents, or it can be done per document later.
 
 1. Upload the file **directly** as XML stylesheet of the template:
-   `dist/cii-preview.xsl` on the CII template (XRechnung CII, Factur-X/ZUGFeRD),
-   `dist/ubl-preview.xsl` on the UBL templates (XRechnung UBL, Peppol BIS 3).
+   `dist/cii-preview-<lang>.xsl` on the CII template (XRechnung CII, Factur-X/ZUGFeRD),
+   `dist/ubl-preview-<lang>.xsl` on the UBL templates (XRechnung UBL, Peppol BIS 3, EHF),
+   in the language the users should see.
    It is one self-contained file, so no zip is needed.
 2. If BC asks for **Main Invoice** and **Main Cr. Memo** stylesheet, select
    the same file for both.
@@ -217,7 +238,7 @@ Templates without `XRECH` in the code (Peppol, EHF, …) run only the main style
 
 ```mermaid
 flowchart LR
-  D["Download<br/>*-preview.xsl<br/>from the release"] --> ED["Edit only<br/>CUSTOMER HOOKS<br/>e.g. switch on<br/>an example"]
+  D["Download<br/>*-preview-‹lang›.xsl<br/>from the release"] --> ED["Edit only<br/>CUSTOMER HOOKS<br/>e.g. switch on<br/>an example"]
   ED --> TEST["Test company:<br/>upload, re-build<br/>previews, check"]
   TEST -->|"error"| ED
   TEST -->|"OK"| PROD["Production:<br/>upload<br/>footer shows<br/>Vorschau-Version"]
@@ -254,7 +275,7 @@ the top of the CUSTOMER HOOKS section.
 **New core version for a customer with changes:** copy everything between the
 CUSTOMER HOOKS banner and the first CORE banner from the customer's file into the
 new file. Internally the same can be done with
-`python build.py --format cii --hooks <customer-hooks.xsl> --out <file>`; such
+`python build.py --format cii --lang de --hooks <customer-hooks.xsl> --out <file>`; such
 builds show "(kundenspezifisch)" next to the version in the footer and never
 change `VERSION`. A file edited by hand shows the plain core version.
 

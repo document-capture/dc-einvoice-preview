@@ -17,7 +17,8 @@
        input of a following step (templates with a secondary stylesheet). -->
   <xsl:output method="xml" encoding="UTF-8" indent="no" omit-xml-declaration="yes"/>
   <xsl:strip-space elements="*"/>
-  <xsl:decimal-format name="de" decimal-separator="," grouping-separator="." NaN="" infinity=""/>
+  <!-- Number format of the language (set by build.py from src/i18n/texts.tsv) -->
+  <xsl:decimal-format name="loc" decimal-separator="[[dec]]" grouping-separator="[[grp]]" NaN="" infinity=""/>
 
   <!-- Result of a previous preview step (already HTML): pass through unchanged -->
   <xsl:template name="passthrough">
@@ -26,16 +27,16 @@
 
   <xsl:template name="not-supported">
     <xsl:param name="expected"/>
-    <html lang="de"><head><meta charset="UTF-8"/><title>Vorschau</title></head>
-    <body><p>Für dieses Dokument ist keine Vorschau verfügbar (erwartet: <xsl:value-of select="$expected"/>, gefunden: <xsl:value-of select="name(/*)"/>).</p></body></html>
+    <html lang="[[lang]]"><head><meta charset="UTF-8"/><title>[[preview]]</title></head>
+    <body><p>[[no-preview]] ([[expected]][[:]]<xsl:value-of select="$expected"/>, [[found]][[:]]<xsl:value-of select="name(/*)"/>).</p></body></html>
   </xsl:template>
 
   <xsl:template name="hint">
-    <p class="hint">Diese Vorschau zeigt ausgewählte Rechnungsdaten. Maßgeblich ist die originale XML-Rechnung.</p>
+    <p class="hint">[[hint]]</p>
   </xsl:template>
 
   <xsl:template name="footer">
-    <footer class="hint">Diese Vorschau kann Rechnungsdaten unvollständig oder fehlerhaft darstellen. Wenden Sie sich bei Abweichungen, Fragen oder Änderungswünschen an Ihren Administrator und beziehen Sie sich dabei auf die originale XML-Rechnung.<small class="ver">Vorschau-Version @@FOOTER_VERSION@@</small></footer>
+    <footer class="hint">[[footer]]<small class="ver">[[preview-version]] @@FOOTER_VERSION@@</small></footer>
   </xsl:template>
 
   <xsl:template name="css">
@@ -85,11 +86,11 @@ caption{text-align:left;font-size:17px;font-weight:bold;color:var(--a);padding:2
     <xsl:if test="$v"><tr><td class="l"><xsl:value-of select="$label"/></td><td><xsl:call-template name="amt"><xsl:with-param name="v" select="$v"/></xsl:call-template></td></tr></xsl:if>
   </xsl:template>
 
-  <!-- Amount: 2 decimals, German format; falls back to the raw value -->
+  <!-- Amount: 2 decimals in the number format of the language; falls back to the raw value -->
   <xsl:template name="amt">
     <xsl:param name="v"/>
     <xsl:choose>
-      <xsl:when test="string(number($v)) != 'NaN'"><xsl:value-of select="format-number(number($v), '#.##0,00', 'de')"/></xsl:when>
+      <xsl:when test="string(number($v)) != 'NaN'"><xsl:value-of select="format-number(number($v), '#[[grp]]##0[[dec]]00', 'loc')"/></xsl:when>
       <xsl:otherwise><xsl:value-of select="$v"/></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -98,7 +99,7 @@ caption{text-align:left;font-size:17px;font-weight:bold;color:var(--a);padding:2
   <xsl:template name="price">
     <xsl:param name="v"/>
     <xsl:choose>
-      <xsl:when test="string(number($v)) != 'NaN'"><xsl:value-of select="format-number(number($v), '#.##0,00####', 'de')"/></xsl:when>
+      <xsl:when test="string(number($v)) != 'NaN'"><xsl:value-of select="format-number(number($v), '#[[grp]]##0[[dec]]00####', 'loc')"/></xsl:when>
       <xsl:otherwise><xsl:value-of select="$v"/></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -107,14 +108,14 @@ caption{text-align:left;font-size:17px;font-weight:bold;color:var(--a);padding:2
   <xsl:template name="num">
     <xsl:param name="v"/>
     <xsl:choose>
-      <xsl:when test="string(number($v)) != 'NaN'"><xsl:value-of select="format-number(number($v), '#.##0,######', 'de')"/></xsl:when>
+      <xsl:when test="string(number($v)) != 'NaN'"><xsl:value-of select="format-number(number($v), '#[[grp]]##0[[dec]]######', 'loc')"/></xsl:when>
       <xsl:otherwise><xsl:value-of select="$v"/></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
   <xsl:template name="rate">
     <xsl:param name="v"/>
-    <xsl:if test="string(number($v)) != 'NaN'"><xsl:value-of select="format-number(number($v), '0,####', 'de')"/> %</xsl:if>
+    <xsl:if test="string(number($v)) != 'NaN'"><xsl:value-of select="format-number(number($v), '0[[dec]]####', 'loc')"/>[[pct]]</xsl:if>
   </xsl:template>
 
   <!-- Date: format 102 (CCYYMMDD) and 610 (CCYYMM); others are shown as is -->
@@ -122,10 +123,21 @@ caption{text-align:left;font-size:17px;font-weight:bold;color:var(--a);padding:2
     <xsl:param name="d"/>
     <xsl:variable name="s" select="normalize-space($d)"/>
     <xsl:choose>
-      <xsl:when test="string-length($s) = 8 and string(number($s)) != 'NaN'"><xsl:value-of select="concat(substring($s, 7, 2), '.', substring($s, 5, 2), '.', substring($s, 1, 4))"/></xsl:when>
-      <xsl:when test="string-length($s) = 10 and substring($s, 5, 1) = '-' and substring($s, 8, 1) = '-'"><xsl:value-of select="concat(substring($s, 9, 2), '.', substring($s, 6, 2), '.', substring($s, 1, 4))"/></xsl:when>
-      <xsl:when test="string-length($s) = 6 and string(number($s)) != 'NaN'"><xsl:value-of select="concat(substring($s, 5, 2), '.', substring($s, 1, 4))"/></xsl:when>
+      <xsl:when test="string-length($s) = 8 and string(number($s)) != 'NaN'"><xsl:value-of select="concat(substring($s, 7, 2), '[[datesep]]', substring($s, 5, 2), '[[datesep]]', substring($s, 1, 4))"/></xsl:when>
+      <xsl:when test="string-length($s) = 10 and substring($s, 5, 1) = '-' and substring($s, 8, 1) = '-'"><xsl:value-of select="concat(substring($s, 9, 2), '[[datesep]]', substring($s, 6, 2), '[[datesep]]', substring($s, 1, 4))"/></xsl:when>
+      <xsl:when test="string-length($s) = 6 and string(number($s)) != 'NaN'"><xsl:value-of select="concat(substring($s, 5, 2), '[[datesep]]', substring($s, 1, 4))"/></xsl:when>
       <xsl:otherwise><xsl:value-of select="$s"/></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- Size of an embedded (base64) file from its text length: 4 characters = 3 bytes -->
+  <xsl:template name="filesize">
+    <xsl:param name="b64"/>
+    <xsl:variable name="bytes" select="floor($b64 * 3 div 4)"/>
+    <xsl:choose>
+      <xsl:when test="$bytes &lt; 1024"><xsl:value-of select="format-number($bytes, '#[[grp]]##0', 'loc')"/> B</xsl:when>
+      <xsl:when test="$bytes &lt; 1048576"><xsl:value-of select="format-number(ceiling($bytes div 1024), '#[[grp]]##0', 'loc')"/> [[kb]]</xsl:when>
+      <xsl:otherwise><xsl:value-of select="format-number($bytes div 1048576, '#[[grp]]##0[[dec]]0', 'loc')"/> [[mb]]</xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
@@ -178,13 +190,13 @@ caption{text-align:left;font-size:17px;font-weight:bold;color:var(--a);padding:2
         <p>
           <xsl:choose>
             <xsl:when test="string(number($tage)) != 'NaN' and string(number($proz)) != 'NaN'">
-              <small><xsl:choose><xsl:when test="$isS">Skonto: </xsl:when><xsl:otherwise>Verzugszinsen: </xsl:otherwise></xsl:choose></small>
+              <small><xsl:choose><xsl:when test="$isS">[[cash-discount]][[:]]</xsl:when><xsl:otherwise>[[late-interest]][[:]]</xsl:otherwise></xsl:choose></small>
               <xsl:call-template name="rate"><xsl:with-param name="v" select="$proz"/></xsl:call-template>
               <xsl:choose>
-                <xsl:when test="$isS"> bei Zahlung innerhalb von <xsl:value-of select="number($tage)"/> Tagen</xsl:when>
-                <xsl:otherwise> ab <xsl:value-of select="number($tage)"/> Tagen nach Fälligkeit</xsl:otherwise>
+                <xsl:when test="$isS"> [[within]] <xsl:value-of select="number($tage)"/> [[days]]</xsl:when>
+                <xsl:otherwise> [[from]] <xsl:value-of select="number($tage)"/> [[days-after-due]]</xsl:otherwise>
               </xsl:choose>
-              <xsl:if test="string(number($basis)) != 'NaN'"> (Basisbetrag <xsl:call-template name="amt"><xsl:with-param name="v" select="$basis"/></xsl:call-template>)</xsl:if>
+              <xsl:if test="string(number($basis)) != 'NaN'"> ([[base-amount]] <xsl:call-template name="amt"><xsl:with-param name="v" select="$basis"/></xsl:call-template>)</xsl:if>
             </xsl:when>
             <xsl:otherwise><xsl:choose><xsl:when test="$isS">#SKONTO#</xsl:when><xsl:otherwise>#VERZUG#</xsl:otherwise></xsl:choose><xsl:value-of select="normalize-space($entry)"/></xsl:otherwise>
           </xsl:choose>
@@ -200,15 +212,15 @@ caption{text-align:left;font-size:17px;font-weight:bold;color:var(--a);padding:2
   <xsl:template name="doc-title">
     <xsl:param name="code"/>
     <xsl:choose>
-      <xsl:when test="$code = '381' or $code = '261' or $code = '262' or $code = '296' or $code = '308' or $code = '396' or $code = '420' or $code = '458' or $code = '532'">Gutschrift</xsl:when>
-      <xsl:when test="$code = '384'">Rechnungskorrektur</xsl:when>
-      <xsl:when test="$code = '326'">Teilrechnung</xsl:when>
-      <xsl:when test="$code = '386'">Vorauszahlungsrechnung</xsl:when>
-      <xsl:when test="$code = '389'">Gutschriftsverfahren</xsl:when>
-      <xsl:when test="$code = '875'">Abschlagsrechnung (Bau)</xsl:when>
-      <xsl:when test="$code = '876'">Teilschlussrechnung (Bau)</xsl:when>
-      <xsl:when test="$code = '877'">Schlussrechnung (Bau)</xsl:when>
-      <xsl:otherwise>Rechnung</xsl:otherwise>
+      <xsl:when test="$code = '381' or $code = '261' or $code = '262' or $code = '296' or $code = '308' or $code = '396' or $code = '420' or $code = '458' or $code = '532'">[[dt-credit-note]]</xsl:when>
+      <xsl:when test="$code = '384'">[[dt-corrected]]</xsl:when>
+      <xsl:when test="$code = '326'">[[dt-partial]]</xsl:when>
+      <xsl:when test="$code = '386'">[[dt-prepayment]]</xsl:when>
+      <xsl:when test="$code = '389'">[[dt-self-billed]]</xsl:when>
+      <xsl:when test="$code = '875'">[[dt-875]]</xsl:when>
+      <xsl:when test="$code = '876'">[[dt-876]]</xsl:when>
+      <xsl:when test="$code = '877'">[[dt-877]]</xsl:when>
+      <xsl:otherwise>[[dt-invoice]]</xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
@@ -216,14 +228,14 @@ caption{text-align:left;font-size:17px;font-weight:bold;color:var(--a);padding:2
     <xsl:param name="c"/>
     <xsl:value-of select="$c"/>
     <xsl:choose>
-      <xsl:when test="$c = 'S'"> – Normalsatz</xsl:when>
-      <xsl:when test="$c = 'Z'"> – Nullsatz</xsl:when>
-      <xsl:when test="$c = 'E'"> – Steuerbefreit</xsl:when>
-      <xsl:when test="$c = 'AE'"> – Reverse Charge</xsl:when>
-      <xsl:when test="$c = 'K'"> – Innergemeinschaftliche Lieferung</xsl:when>
-      <xsl:when test="$c = 'G'"> – Ausfuhr</xsl:when>
-      <xsl:when test="$c = 'O'"> – Nicht steuerbar</xsl:when>
-      <xsl:when test="$c = 'L'"> – IGIC (Kanaren)</xsl:when>
+      <xsl:when test="$c = 'S'"> – [[vc-S]]</xsl:when>
+      <xsl:when test="$c = 'Z'"> – [[vc-Z]]</xsl:when>
+      <xsl:when test="$c = 'E'"> – [[vc-E]]</xsl:when>
+      <xsl:when test="$c = 'AE'"> – [[vc-AE]]</xsl:when>
+      <xsl:when test="$c = 'K'"> – [[vc-K]]</xsl:when>
+      <xsl:when test="$c = 'G'"> – [[vc-G]]</xsl:when>
+      <xsl:when test="$c = 'O'"> – [[vc-O]]</xsl:when>
+      <xsl:when test="$c = 'L'"> – [[vc-L]]</xsl:when>
       <xsl:when test="$c = 'M'"> – IPSI (Ceuta/Melilla)</xsl:when>
     </xsl:choose>
   </xsl:template>
@@ -232,29 +244,29 @@ caption{text-align:left;font-size:17px;font-weight:bold;color:var(--a);padding:2
     <xsl:param name="c"/>
     <xsl:value-of select="$c"/>
     <xsl:choose>
-      <xsl:when test="$c = '1'"> – Nicht definiert</xsl:when>
-      <xsl:when test="$c = '10'"> – Barzahlung</xsl:when>
-      <xsl:when test="$c = '20'"> – Scheck</xsl:when>
-      <xsl:when test="$c = '30'"> – Überweisung</xsl:when>
-      <xsl:when test="$c = '31'"> – Überweisung</xsl:when>
-      <xsl:when test="$c = '42'"> – Zahlung auf Bankkonto</xsl:when>
-      <xsl:when test="$c = '48'"> – Kartenzahlung</xsl:when>
-      <xsl:when test="$c = '49'"> – Lastschrift</xsl:when>
-      <xsl:when test="$c = '54'"> – Kreditkarte</xsl:when>
-      <xsl:when test="$c = '55'"> – Debitkarte</xsl:when>
-      <xsl:when test="$c = '57'"> – Dauerauftrag</xsl:when>
-      <xsl:when test="$c = '58'"> – SEPA-Überweisung</xsl:when>
-      <xsl:when test="$c = '59'"> – SEPA-Lastschrift</xsl:when>
-      <xsl:when test="$c = '68'"> – Online-Zahlung</xsl:when>
-      <xsl:when test="$c = '97'"> – Verrechnung</xsl:when>
-      <xsl:when test="$c = 'ZZZ'"> – Sonstige</xsl:when>
+      <xsl:when test="$c = '1'"> – [[pm-1]]</xsl:when>
+      <xsl:when test="$c = '10'"> – [[pm-10]]</xsl:when>
+      <xsl:when test="$c = '20'"> – [[pm-20]]</xsl:when>
+      <xsl:when test="$c = '30'"> – [[pm-30]]</xsl:when>
+      <xsl:when test="$c = '31'"> – [[pm-30]]</xsl:when>
+      <xsl:when test="$c = '42'"> – [[pm-42]]</xsl:when>
+      <xsl:when test="$c = '48'"> – [[pm-48]]</xsl:when>
+      <xsl:when test="$c = '49'"> – [[pm-49]]</xsl:when>
+      <xsl:when test="$c = '54'"> – [[pm-54]]</xsl:when>
+      <xsl:when test="$c = '55'"> – [[pm-55]]</xsl:when>
+      <xsl:when test="$c = '57'"> – [[pm-57]]</xsl:when>
+      <xsl:when test="$c = '58'"> – [[pm-58]]</xsl:when>
+      <xsl:when test="$c = '59'"> – [[pm-59]]</xsl:when>
+      <xsl:when test="$c = '68'"> – [[pm-68]]</xsl:when>
+      <xsl:when test="$c = '97'"> – [[pm-97]]</xsl:when>
+      <xsl:when test="$c = 'ZZZ'"> – [[pm-ZZZ]]</xsl:when>
     </xsl:choose>
   </xsl:template>
 
   <xsl:template name="unit">
     <xsl:param name="c"/>
     <xsl:choose>
-      <xsl:when test="$c = 'H87' or $c = 'C62' or $c = 'EA' or $c = 'XPP' or $c = 'PCE'">Stk</xsl:when>
+      <xsl:when test="$c = 'H87' or $c = 'C62' or $c = 'EA' or $c = 'XPP' or $c = 'PCE'">[[u-pcs]]</xsl:when>
       <xsl:when test="$c = 'KGM'">kg</xsl:when>
       <xsl:when test="$c = 'GRM'">g</xsl:when>
       <xsl:when test="$c = 'TNE'">t</xsl:when>
@@ -263,15 +275,15 @@ caption{text-align:left;font-size:17px;font-weight:bold;color:var(--a);padding:2
       <xsl:when test="$c = 'MTK'">m²</xsl:when>
       <xsl:when test="$c = 'MTQ'">m³</xsl:when>
       <xsl:when test="$c = 'LTR'">l</xsl:when>
-      <xsl:when test="$c = 'HUR'">Std</xsl:when>
-      <xsl:when test="$c = 'MIN'">Min</xsl:when>
-      <xsl:when test="$c = 'DAY'">Tag</xsl:when>
-      <xsl:when test="$c = 'WEE'">Woche</xsl:when>
-      <xsl:when test="$c = 'MON'">Monat</xsl:when>
-      <xsl:when test="$c = 'ANN'">Jahr</xsl:when>
-      <xsl:when test="$c = 'SET'">Satz</xsl:when>
-      <xsl:when test="$c = 'PR'">Paar</xsl:when>
-      <xsl:when test="$c = 'LS'">pauschal</xsl:when>
+      <xsl:when test="$c = 'HUR'">[[u-hour]]</xsl:when>
+      <xsl:when test="$c = 'MIN'">[[u-min]]</xsl:when>
+      <xsl:when test="$c = 'DAY'">[[u-day]]</xsl:when>
+      <xsl:when test="$c = 'WEE'">[[u-week]]</xsl:when>
+      <xsl:when test="$c = 'MON'">[[u-month]]</xsl:when>
+      <xsl:when test="$c = 'ANN'">[[u-year]]</xsl:when>
+      <xsl:when test="$c = 'SET'">[[u-set]]</xsl:when>
+      <xsl:when test="$c = 'PR'">[[u-pair]]</xsl:when>
+      <xsl:when test="$c = 'LS'">[[u-lump]]</xsl:when>
       <xsl:when test="$c = 'KWH'">kWh</xsl:when>
       <xsl:otherwise><xsl:value-of select="$c"/></xsl:otherwise>
     </xsl:choose>

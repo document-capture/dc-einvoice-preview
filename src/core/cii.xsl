@@ -48,7 +48,7 @@
       </xsl:choose>
     </xsl:variable>
 
-    <html lang="de">
+    <html lang="[[lang]]">
       <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width,initial-scale=1"/>
@@ -76,30 +76,30 @@
           <!-- Header -->
           <header>
             <div>
-              <small><xsl:variable name="gid" select="translate(string(rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')"/><xsl:choose><xsl:when test="contains($gid, 'xrechnung')">XRechnung</xsl:when><xsl:when test="contains($gid, 'factur-x')">Factur-X</xsl:when><xsl:when test="contains($gid, 'zugferd')">ZUGFeRD</xsl:when><xsl:otherwise>E-Rechnung</xsl:otherwise></xsl:choose> (CII)</small>
+              <small><xsl:variable name="gid" select="translate(string(rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')"/><xsl:choose><xsl:when test="contains($gid, 'xrechnung')">XRechnung</xsl:when><xsl:when test="contains($gid, 'factur-x')">Factur-X</xsl:when><xsl:when test="contains($gid, 'zugferd')">ZUGFeRD</xsl:when><xsl:otherwise>[[e-invoice]]</xsl:otherwise></xsl:choose> (CII)</small>
               <h1><xsl:value-of select="concat($title, ' ', $doc/ram:ID)"/></h1><xsl:call-template name="hint"/>
             </div>
             <dl class="meta">
-              <xsl:call-template name="meta"><xsl:with-param name="label">Rechnungsdatum</xsl:with-param>
+              <xsl:call-template name="meta"><xsl:with-param name="label">[[invoice-date]]</xsl:with-param>
                 <xsl:with-param name="value"><xsl:call-template name="date"><xsl:with-param name="d" select="$doc/ram:IssueDateTime/udt:DateTimeString"/></xsl:call-template></xsl:with-param></xsl:call-template>
               <xsl:if test="$dlv/ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime">
-                <xsl:call-template name="meta"><xsl:with-param name="label">Liefer-/Leistungsdatum</xsl:with-param>
+                <xsl:call-template name="meta"><xsl:with-param name="label">[[delivery-date]]</xsl:with-param>
                   <xsl:with-param name="value"><xsl:call-template name="date"><xsl:with-param name="d" select="$dlv/ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime/udt:DateTimeString"/></xsl:call-template></xsl:with-param></xsl:call-template>
               </xsl:if>
               <xsl:if test="$stl/ram:BillingSpecifiedPeriod">
-                <xsl:call-template name="meta"><xsl:with-param name="label">Leistungszeitraum</xsl:with-param>
+                <xsl:call-template name="meta"><xsl:with-param name="label">[[service-period]]</xsl:with-param>
                   <xsl:with-param name="value">
                     <xsl:call-template name="date"><xsl:with-param name="d" select="$stl/ram:BillingSpecifiedPeriod/ram:StartDateTime/udt:DateTimeString"/></xsl:call-template>
                     <xsl:text> – </xsl:text>
                     <xsl:call-template name="date"><xsl:with-param name="d" select="$stl/ram:BillingSpecifiedPeriod/ram:EndDateTime/udt:DateTimeString"/></xsl:call-template>
                   </xsl:with-param></xsl:call-template>
               </xsl:if>
-              <xsl:call-template name="meta"><xsl:with-param name="label">Rechnungsart</xsl:with-param>
+              <xsl:call-template name="meta"><xsl:with-param name="label">[[doc-type]]</xsl:with-param>
                 <xsl:with-param name="value" select="string($doc/ram:TypeCode)"/></xsl:call-template>
-              <xsl:call-template name="meta"><xsl:with-param name="label">Währung</xsl:with-param>
+              <xsl:call-template name="meta"><xsl:with-param name="label">[[currency]]</xsl:with-param>
                 <xsl:with-param name="value" select="$cur"/></xsl:call-template>
               <xsl:if test="normalize-space($agr/ram:BuyerReference) != ''">
-                <xsl:call-template name="meta"><xsl:with-param name="label">Käuferreferenz</xsl:with-param>
+                <xsl:call-template name="meta"><xsl:with-param name="label">[[buyer-reference]]</xsl:with-param>
                   <xsl:with-param name="value" select="string($agr/ram:BuyerReference)"/></xsl:call-template>
               </xsl:if>
               <xsl:call-template name="hook-header-meta"><xsl:with-param name="doc" select="$doc"/><xsl:with-param name="agr" select="$agr"/><xsl:with-param name="dlv" select="$dlv"/><xsl:with-param name="stl" select="$stl"/><xsl:with-param name="sum" select="$sum"/><xsl:with-param name="cur" select="$cur"/></xsl:call-template>
@@ -108,14 +108,14 @@
 
           <!-- Parties -->
           <div class="grid">
-            <xsl:apply-templates select="$agr/ram:SellerTradeParty" mode="party"><xsl:with-param name="h">Rechnungssteller</xsl:with-param></xsl:apply-templates>
-            <xsl:apply-templates select="$agr/ram:BuyerTradeParty" mode="party"><xsl:with-param name="h">Rechnungsempfänger</xsl:with-param></xsl:apply-templates>
+            <xsl:apply-templates select="$agr/ram:SellerTradeParty" mode="party"><xsl:with-param name="h">[[seller]]</xsl:with-param></xsl:apply-templates>
+            <xsl:apply-templates select="$agr/ram:BuyerTradeParty" mode="party"><xsl:with-param name="h">[[buyer]]</xsl:with-param></xsl:apply-templates>
           </div>
           <xsl:if test="$stl/ram:PayeeTradeParty | $agr/ram:SellerTaxRepresentativeTradeParty | $dlv/ram:ShipToTradeParty">
             <div class="grid">
-              <xsl:apply-templates select="$stl/ram:PayeeTradeParty" mode="party"><xsl:with-param name="h">Zahlungsempfänger</xsl:with-param></xsl:apply-templates>
-              <xsl:apply-templates select="$agr/ram:SellerTaxRepresentativeTradeParty" mode="party"><xsl:with-param name="h">Steuervertreter</xsl:with-param></xsl:apply-templates>
-              <xsl:apply-templates select="$dlv/ram:ShipToTradeParty" mode="party"><xsl:with-param name="h">Lieferanschrift</xsl:with-param></xsl:apply-templates>
+              <xsl:apply-templates select="$stl/ram:PayeeTradeParty" mode="party"><xsl:with-param name="h">[[payee]]</xsl:with-param></xsl:apply-templates>
+              <xsl:apply-templates select="$agr/ram:SellerTaxRepresentativeTradeParty" mode="party"><xsl:with-param name="h">[[tax-rep]]</xsl:with-param></xsl:apply-templates>
+              <xsl:apply-templates select="$dlv/ram:ShipToTradeParty" mode="party"><xsl:with-param name="h">[[ship-to]]</xsl:with-param></xsl:apply-templates>
             </div>
           </xsl:if>
 
@@ -123,51 +123,51 @@
 
           <!-- Totals -->
           <div class="totals">
-            <div><small>Nettobetrag</small><strong><xsl:call-template name="amt"><xsl:with-param name="v" select="$sum/ram:TaxBasisTotalAmount"/></xsl:call-template><xsl:value-of select="concat(' ', $cur)"/></strong></div>
-            <div><small>Umsatzsteuer</small><strong><xsl:call-template name="amt"><xsl:with-param name="v" select="$vat"/></xsl:call-template><xsl:value-of select="concat(' ', $cur)"/></strong></div>
-            <div><small>Bruttobetrag</small><strong><xsl:call-template name="amt"><xsl:with-param name="v" select="$sum/ram:GrandTotalAmount"/></xsl:call-template><xsl:value-of select="concat(' ', $cur)"/></strong></div>
-            <div><small>Zahlbetrag</small><strong><xsl:call-template name="amt"><xsl:with-param name="v" select="$sum/ram:DuePayableAmount"/></xsl:call-template><xsl:value-of select="concat(' ', $cur)"/></strong></div>
+            <div><small>[[net-amount]]</small><strong><xsl:call-template name="amt"><xsl:with-param name="v" select="$sum/ram:TaxBasisTotalAmount"/></xsl:call-template><xsl:value-of select="concat(' ', $cur)"/></strong></div>
+            <div><small>[[vat]]</small><strong><xsl:call-template name="amt"><xsl:with-param name="v" select="$vat"/></xsl:call-template><xsl:value-of select="concat(' ', $cur)"/></strong></div>
+            <div><small>[[gross-amount]]</small><strong><xsl:call-template name="amt"><xsl:with-param name="v" select="$sum/ram:GrandTotalAmount"/></xsl:call-template><xsl:value-of select="concat(' ', $cur)"/></strong></div>
+            <div><small>[[amount-due]]</small><strong><xsl:call-template name="amt"><xsl:with-param name="v" select="$sum/ram:DuePayableAmount"/></xsl:call-template><xsl:value-of select="concat(' ', $cur)"/></strong></div>
             <xsl:call-template name="hook-totals"><xsl:with-param name="doc" select="$doc"/><xsl:with-param name="agr" select="$agr"/><xsl:with-param name="dlv" select="$dlv"/><xsl:with-param name="stl" select="$stl"/><xsl:with-param name="sum" select="$sum"/><xsl:with-param name="cur" select="$cur"/></xsl:call-template>
           </div>
 
           <!-- Payment / amounts -->
           <div class="grid">
             <section>
-              <h2>Zahlungsbedingungen</h2>
+              <h2>[[payment-terms]]</h2>
               <xsl:for-each select="$stl/ram:SpecifiedTradePaymentTerms">
                 <xsl:call-template name="terms"><xsl:with-param name="s" select="string(ram:Description)"/></xsl:call-template>
-                <xsl:if test="ram:DueDateDateTime"><p><small>Fällig am: </small><xsl:call-template name="date"><xsl:with-param name="d" select="ram:DueDateDateTime/udt:DateTimeString"/></xsl:call-template></p></xsl:if>
-                <xsl:if test="normalize-space(ram:DirectDebitMandateID) != ''"><p><small>Mandatsreferenz: </small><xsl:value-of select="ram:DirectDebitMandateID"/></p></xsl:if>
+                <xsl:if test="ram:DueDateDateTime"><p><small>[[due-date]][[:]]</small><xsl:call-template name="date"><xsl:with-param name="d" select="ram:DueDateDateTime/udt:DateTimeString"/></xsl:call-template></p></xsl:if>
+                <xsl:if test="normalize-space(ram:DirectDebitMandateID) != ''"><p><small>[[mandate]][[:]]</small><xsl:value-of select="ram:DirectDebitMandateID"/></p></xsl:if>
               </xsl:for-each>
-              <xsl:if test="normalize-space($stl/ram:PaymentReference) != ''"><p><small>Verwendungszweck: </small><xsl:value-of select="$stl/ram:PaymentReference"/></p></xsl:if>
-              <xsl:if test="normalize-space($stl/ram:CreditorReferenceID) != ''"><p><small>Gläubiger-ID: </small><xsl:value-of select="$stl/ram:CreditorReferenceID"/></p></xsl:if>
+              <xsl:if test="normalize-space($stl/ram:PaymentReference) != ''"><p><small>[[payment-reference]][[:]]</small><xsl:value-of select="$stl/ram:PaymentReference"/></p></xsl:if>
+              <xsl:if test="normalize-space($stl/ram:CreditorReferenceID) != ''"><p><small>[[creditor-id]][[:]]</small><xsl:value-of select="$stl/ram:CreditorReferenceID"/></p></xsl:if>
               <xsl:for-each select="$stl/ram:SpecifiedTradeSettlementPaymentMeans">
-                <h2 style="margin-top:10px">Zahlungsart <xsl:call-template name="means"><xsl:with-param name="c" select="string(ram:TypeCode)"/></xsl:call-template></h2>
+                <h2 style="margin-top:10px">[[payment-means]] <xsl:call-template name="means"><xsl:with-param name="c" select="string(ram:TypeCode)"/></xsl:call-template></h2>
                 <xsl:if test="normalize-space(ram:Information) != ''"><p><xsl:value-of select="ram:Information"/></p></xsl:if>
                 <xsl:for-each select="ram:PayeePartyCreditorFinancialAccount">
-                  <xsl:if test="normalize-space(ram:AccountName) != ''"><p><small>Kontoinhaber: </small><xsl:value-of select="ram:AccountName"/></p></xsl:if>
-                  <xsl:if test="normalize-space(ram:IBANID) != ''"><p><small>IBAN: </small><xsl:value-of select="ram:IBANID"/></p></xsl:if>
-                  <xsl:if test="normalize-space(ram:ProprietaryID) != ''"><p><small>Konto: </small><xsl:value-of select="ram:ProprietaryID"/></p></xsl:if>
+                  <xsl:if test="normalize-space(ram:AccountName) != ''"><p><small>[[account-holder]][[:]]</small><xsl:value-of select="ram:AccountName"/></p></xsl:if>
+                  <xsl:if test="normalize-space(ram:IBANID) != ''"><p><small>IBAN[[:]]</small><xsl:value-of select="ram:IBANID"/></p></xsl:if>
+                  <xsl:if test="normalize-space(ram:ProprietaryID) != ''"><p><small>[[account]][[:]]</small><xsl:value-of select="ram:ProprietaryID"/></p></xsl:if>
                 </xsl:for-each>
-                <xsl:if test="normalize-space(ram:PayeeSpecifiedCreditorFinancialInstitution/ram:BICID) != ''"><p><small>BIC: </small><xsl:value-of select="ram:PayeeSpecifiedCreditorFinancialInstitution/ram:BICID"/></p></xsl:if>
-                <xsl:if test="normalize-space(ram:PayerPartyDebtorFinancialAccount/ram:IBANID) != ''"><p><small>Belastetes Konto (IBAN): </small><xsl:value-of select="ram:PayerPartyDebtorFinancialAccount/ram:IBANID"/></p></xsl:if>
-                <xsl:if test="ram:ApplicableTradeSettlementFinancialCard"><p><small>Karte: </small><xsl:value-of select="ram:ApplicableTradeSettlementFinancialCard/ram:ID"/><xsl:if test="ram:ApplicableTradeSettlementFinancialCard/ram:CardholderName"> · <xsl:value-of select="ram:ApplicableTradeSettlementFinancialCard/ram:CardholderName"/></xsl:if></p></xsl:if>
+                <xsl:if test="normalize-space(ram:PayeeSpecifiedCreditorFinancialInstitution/ram:BICID) != ''"><p><small>BIC[[:]]</small><xsl:value-of select="ram:PayeeSpecifiedCreditorFinancialInstitution/ram:BICID"/></p></xsl:if>
+                <xsl:if test="normalize-space(ram:PayerPartyDebtorFinancialAccount/ram:IBANID) != ''"><p><small>[[debited-account]][[:]]</small><xsl:value-of select="ram:PayerPartyDebtorFinancialAccount/ram:IBANID"/></p></xsl:if>
+                <xsl:if test="ram:ApplicableTradeSettlementFinancialCard"><p><small>[[card]][[:]]</small><xsl:value-of select="ram:ApplicableTradeSettlementFinancialCard/ram:ID"/><xsl:if test="ram:ApplicableTradeSettlementFinancialCard/ram:CardholderName"> · <xsl:value-of select="ram:ApplicableTradeSettlementFinancialCard/ram:CardholderName"/></xsl:if></p></xsl:if>
               </xsl:for-each>
               <xsl:call-template name="hook-payment"><xsl:with-param name="doc" select="$doc"/><xsl:with-param name="agr" select="$agr"/><xsl:with-param name="dlv" select="$dlv"/><xsl:with-param name="stl" select="$stl"/><xsl:with-param name="sum" select="$sum"/><xsl:with-param name="cur" select="$cur"/></xsl:call-template>
             </section>
             <section>
-              <h2>Beträge</h2>
+              <h2>[[amounts]]</h2>
               <table>
                 <tbody>
-                  <xsl:call-template name="sumrow"><xsl:with-param name="label">Summe Positionen netto</xsl:with-param><xsl:with-param name="v" select="$sum/ram:LineTotalAmount"/></xsl:call-template>
-                  <xsl:call-template name="sumrow"><xsl:with-param name="label">Summe Nachlässe</xsl:with-param><xsl:with-param name="v" select="$sum/ram:AllowanceTotalAmount"/></xsl:call-template>
-                  <xsl:call-template name="sumrow"><xsl:with-param name="label">Summe Zuschläge</xsl:with-param><xsl:with-param name="v" select="$sum/ram:ChargeTotalAmount"/></xsl:call-template>
-                  <xsl:call-template name="sumrow"><xsl:with-param name="label">Gesamtbetrag netto</xsl:with-param><xsl:with-param name="v" select="$sum/ram:TaxBasisTotalAmount"/></xsl:call-template>
-                  <tr><td class="l">Umsatzsteuer</td><td><xsl:call-template name="amt"><xsl:with-param name="v" select="$vat"/></xsl:call-template></td></tr>
-                  <xsl:call-template name="sumrow"><xsl:with-param name="label">Gesamtbetrag brutto</xsl:with-param><xsl:with-param name="v" select="$sum/ram:GrandTotalAmount"/></xsl:call-template>
-                  <xsl:call-template name="sumrow"><xsl:with-param name="label">Vorauszahlung</xsl:with-param><xsl:with-param name="v" select="$sum/ram:TotalPrepaidAmount"/></xsl:call-template>
-                  <xsl:call-template name="sumrow"><xsl:with-param name="label">Rundungsbetrag</xsl:with-param><xsl:with-param name="v" select="$sum/ram:RoundingAmount"/></xsl:call-template>
-                  <tr><th class="l">Zahlbetrag</th><th><xsl:call-template name="amt"><xsl:with-param name="v" select="$sum/ram:DuePayableAmount"/></xsl:call-template></th></tr>
+                  <xsl:call-template name="sumrow"><xsl:with-param name="label">[[sum-lines]]</xsl:with-param><xsl:with-param name="v" select="$sum/ram:LineTotalAmount"/></xsl:call-template>
+                  <xsl:call-template name="sumrow"><xsl:with-param name="label">[[sum-allowances]]</xsl:with-param><xsl:with-param name="v" select="$sum/ram:AllowanceTotalAmount"/></xsl:call-template>
+                  <xsl:call-template name="sumrow"><xsl:with-param name="label">[[sum-charges]]</xsl:with-param><xsl:with-param name="v" select="$sum/ram:ChargeTotalAmount"/></xsl:call-template>
+                  <xsl:call-template name="sumrow"><xsl:with-param name="label">[[total-net]]</xsl:with-param><xsl:with-param name="v" select="$sum/ram:TaxBasisTotalAmount"/></xsl:call-template>
+                  <tr><td class="l">[[vat]]</td><td><xsl:call-template name="amt"><xsl:with-param name="v" select="$vat"/></xsl:call-template></td></tr>
+                  <xsl:call-template name="sumrow"><xsl:with-param name="label">[[total-gross]]</xsl:with-param><xsl:with-param name="v" select="$sum/ram:GrandTotalAmount"/></xsl:call-template>
+                  <xsl:call-template name="sumrow"><xsl:with-param name="label">[[prepaid]]</xsl:with-param><xsl:with-param name="v" select="$sum/ram:TotalPrepaidAmount"/></xsl:call-template>
+                  <xsl:call-template name="sumrow"><xsl:with-param name="label">[[rounding]]</xsl:with-param><xsl:with-param name="v" select="$sum/ram:RoundingAmount"/></xsl:call-template>
+                  <tr><th class="l">[[amount-due]]</th><th><xsl:call-template name="amt"><xsl:with-param name="v" select="$sum/ram:DuePayableAmount"/></xsl:call-template></th></tr>
                 </tbody>
               </table>
             </section>
@@ -177,8 +177,8 @@
           <xsl:if test="$stl/ram:ApplicableTradeTax">
             <div class="scroll">
               <table>
-                <caption>Steueraufschlüsselung</caption>
-                <thead><tr><th class="l">Kategorie</th><th>Satz</th><th>Basis (<xsl:value-of select="$cur"/>)</th><th>Steuer (<xsl:value-of select="$cur"/>)</th><th class="l">Befreiungsgrund</th></tr></thead>
+                <caption>[[vat-breakdown]]</caption>
+                <thead><tr><th class="l">[[category]]</th><th>[[rate]]</th><th>[[basis]] (<xsl:value-of select="$cur"/>)</th><th>[[tax]] (<xsl:value-of select="$cur"/>)</th><th class="l">[[exemption-reason]]</th></tr></thead>
                 <tbody>
                   <xsl:for-each select="$stl/ram:ApplicableTradeTax">
                     <tr>
@@ -198,12 +198,12 @@
           <xsl:if test="$stl/ram:SpecifiedTradeAllowanceCharge">
             <div class="scroll">
               <table>
-                <caption>Nachlässe und Zuschläge auf Belegebene</caption>
-                <thead><tr><th class="l">Art</th><th class="l">Grund</th><th>Basis</th><th>Prozent</th><th>USt.</th><th>Betrag (<xsl:value-of select="$cur"/>)</th></tr></thead>
+                <caption>[[doc-allowances]]</caption>
+                <thead><tr><th class="l">[[kind]]</th><th class="l">[[reason]]</th><th>[[basis]]</th><th>[[percent]]</th><th>[[vat-short]]</th><th>[[amount]] (<xsl:value-of select="$cur"/>)</th></tr></thead>
                 <tbody>
                   <xsl:for-each select="$stl/ram:SpecifiedTradeAllowanceCharge">
                     <tr>
-                      <td class="l"><xsl:choose><xsl:when test="string(ram:ChargeIndicator/udt:Indicator) = 'true'">Zuschlag</xsl:when><xsl:otherwise>Nachlass</xsl:otherwise></xsl:choose></td>
+                      <td class="l"><xsl:choose><xsl:when test="string(ram:ChargeIndicator/udt:Indicator) = 'true'">[[charge]]</xsl:when><xsl:otherwise>[[allowance]]</xsl:otherwise></xsl:choose></td>
                       <td class="l"><xsl:value-of select="ram:Reason"/><xsl:if test="normalize-space(ram:ReasonCode) != ''"> <small><xsl:value-of select="ram:ReasonCode"/></small></xsl:if></td>
                       <td><xsl:call-template name="amt"><xsl:with-param name="v" select="ram:BasisAmount"/></xsl:call-template></td>
                       <td><xsl:call-template name="rate"><xsl:with-param name="v" select="ram:CalculationPercent"/></xsl:call-template></td>
@@ -220,21 +220,21 @@
           <xsl:variable name="refs" select="$agr/ram:SellerOrderReferencedDocument | $agr/ram:BuyerOrderReferencedDocument | $agr/ram:ContractReferencedDocument | $agr/ram:SpecifiedProcuringProject | $agr/ram:AdditionalReferencedDocument[ram:TypeCode = '130' or ram:TypeCode = '50'] | $dlv/ram:DespatchAdviceReferencedDocument | $dlv/ram:ReceivingAdviceReferencedDocument | $stl/ram:InvoiceReferencedDocument | $stl/ram:ReceivableSpecifiedTradeAccountingAccount"/>
           <xsl:if test="$refs">
             <div class="box">
-              <h2>Referenzen</h2>
+              <h2>[[references]]</h2>
               <xsl:for-each select="$refs">
                 <p>
                   <small>
                     <xsl:choose>
-                      <xsl:when test="self::ram:BuyerOrderReferencedDocument">Bestellnummer: </xsl:when>
-                      <xsl:when test="self::ram:SellerOrderReferencedDocument">Auftragsnummer: </xsl:when>
-                      <xsl:when test="self::ram:ContractReferencedDocument">Vertragsnummer: </xsl:when>
-                      <xsl:when test="self::ram:SpecifiedProcuringProject">Projekt: </xsl:when>
-                      <xsl:when test="self::ram:DespatchAdviceReferencedDocument">Lieferavis: </xsl:when>
-                      <xsl:when test="self::ram:ReceivingAdviceReferencedDocument">Wareneingangsmeldung: </xsl:when>
-                      <xsl:when test="self::ram:InvoiceReferencedDocument">Vorausgegangene Rechnung: </xsl:when>
-                      <xsl:when test="self::ram:ReceivableSpecifiedTradeAccountingAccount">Buchungsreferenz: </xsl:when>
-                      <xsl:when test="ram:TypeCode = '50'">Vergabe-/Losnummer: </xsl:when>
-                      <xsl:otherwise>Objektkennung: </xsl:otherwise>
+                      <xsl:when test="self::ram:BuyerOrderReferencedDocument">[[order-no]][[:]]</xsl:when>
+                      <xsl:when test="self::ram:SellerOrderReferencedDocument">[[sales-order-no]][[:]]</xsl:when>
+                      <xsl:when test="self::ram:ContractReferencedDocument">[[contract-no]][[:]]</xsl:when>
+                      <xsl:when test="self::ram:SpecifiedProcuringProject">[[project]][[:]]</xsl:when>
+                      <xsl:when test="self::ram:DespatchAdviceReferencedDocument">[[despatch-advice]][[:]]</xsl:when>
+                      <xsl:when test="self::ram:ReceivingAdviceReferencedDocument">[[receiving-advice]][[:]]</xsl:when>
+                      <xsl:when test="self::ram:InvoiceReferencedDocument">[[preceding-invoice]][[:]]</xsl:when>
+                      <xsl:when test="self::ram:ReceivableSpecifiedTradeAccountingAccount">[[accounting-ref]][[:]]</xsl:when>
+                      <xsl:when test="ram:TypeCode = '50'">[[tender-lot]][[:]]</xsl:when>
+                      <xsl:otherwise>[[object-id]][[:]]</xsl:otherwise>
                     </xsl:choose>
                   </small>
                   <xsl:call-template name="commas"><xsl:with-param name="s" select="normalize-space((ram:IssuerAssignedID | ram:ID)[1])"/></xsl:call-template>
@@ -248,10 +248,37 @@
           <!-- Notes -->
           <xsl:if test="$doc/ram:IncludedNote">
             <div class="box">
-              <h2>Bemerkungen</h2>
+              <h2>[[notes]]</h2>
               <xsl:for-each select="$doc/ram:IncludedNote">
-                <p class="note"><xsl:if test="normalize-space(ram:SubjectCode) != ''"><small><xsl:value-of select="ram:SubjectCode"/>: </small></xsl:if><xsl:value-of select="ram:Content"/></p>
+                <p class="note"><xsl:if test="normalize-space(ram:SubjectCode) != ''"><small><xsl:value-of select="ram:SubjectCode"/>[[:]]</small></xsl:if><xsl:value-of select="ram:Content"/></p>
               </xsl:for-each>
+            </div>
+          </xsl:if>
+
+          <!-- Attachments: supporting documents (embedded file or external link), listed only -->
+          <xsl:variable name="att" select="$agr/ram:AdditionalReferencedDocument[not(ram:TypeCode = '130' or ram:TypeCode = '50')]"/>
+          <xsl:if test="$att">
+            <div class="scroll">
+              <table>
+                <caption>[[attachments]] (<xsl:value-of select="count($att)"/>)</caption>
+                <thead><tr><th class="l">[[identifier]]</th><th class="l">[[attachment-desc]]</th><th class="l">[[file-name]]</th><th class="l">[[file-type]]</th><th>[[file-size]]</th></tr></thead>
+                <tbody>
+                  <xsl:for-each select="$att">
+                    <xsl:variable name="bin" select="ram:AttachmentBinaryObject"/>
+                    <tr>
+                      <td class="l"><xsl:value-of select="ram:IssuerAssignedID"/></td>
+                      <td class="l"><xsl:value-of select="ram:Name"/></td>
+                      <td class="l">
+                        <xsl:value-of select="$bin/@filename"/>
+                        <xsl:if test="normalize-space(ram:URIID) != ''"><small>[[external-link]][[:]]<xsl:value-of select="ram:URIID"/></small></xsl:if>
+                        <xsl:if test="not($bin) and normalize-space(ram:URIID) = ''"><small>[[not-embedded]]</small></xsl:if>
+                      </td>
+                      <td class="l"><xsl:value-of select="$bin/@mimeCode"/></td>
+                      <td><xsl:if test="$bin"><xsl:call-template name="filesize"><xsl:with-param name="b64" select="string-length($bin)"/></xsl:call-template></xsl:if></td>
+                    </tr>
+                  </xsl:for-each>
+                </tbody>
+              </table>
             </div>
           </xsl:if>
 
@@ -260,8 +287,8 @@
           <!-- Invoice lines -->
           <div class="scroll">
             <table>
-              <caption>Rechnungspositionen (<xsl:value-of select="format-number(count($lines), '#.##0', 'de')"/>)</caption>
-              <thead><tr><th class="l">Pos.</th><th class="l">Art.-Nr.</th><th class="l">Bezeichnung</th><th>Menge</th><th>Einzelpreis netto (<xsl:value-of select="$cur"/>)</th><th>USt.</th><th>Betrag netto (<xsl:value-of select="$cur"/>)</th><xsl:call-template name="hook-line-head"/></tr></thead>
+              <caption>[[invoice-lines]] (<xsl:value-of select="format-number(count($lines), '#[[grp]]##0', 'loc')"/>)</caption>
+              <thead><tr><th class="l">[[pos]]</th><th class="l">[[item-no]]</th><th class="l">[[description]]</th><th>[[quantity]]</th><th>[[unit-price-net]] (<xsl:value-of select="$cur"/>)</th><th>[[vat-short]]</th><th>[[line-amount-net]] (<xsl:value-of select="$cur"/>)</th><xsl:call-template name="hook-line-head"/></tr></thead>
               <tbody>
                 <xsl:apply-templates select="$lines"/>
               </tbody>
@@ -285,15 +312,15 @@
         <xsl:value-of select="$p/ram:Name"/>
         <xsl:if test="normalize-space($p/ram:Description) != '' and string($p/ram:Description) != string($p/ram:Name)"><small><xsl:value-of select="$p/ram:Description"/></small></xsl:if>
         <xsl:for-each select="ram:AssociatedDocumentLineDocument/ram:IncludedNote/ram:Content[normalize-space(.) != '']"><small><xsl:value-of select="."/></small></xsl:for-each>
-        <xsl:for-each select="$p/ram:ApplicableProductCharacteristic[normalize-space(ram:Value) != '']"><small><xsl:value-of select="ram:Description"/>: <xsl:value-of select="ram:Value"/></small></xsl:for-each>
-        <xsl:if test="$a/ram:BuyerOrderReferencedDocument/ram:LineID"><small>Bestellposition: <xsl:value-of select="$a/ram:BuyerOrderReferencedDocument/ram:LineID"/></small></xsl:if>
-        <xsl:if test="$s/ram:BillingSpecifiedPeriod"><small>Zeitraum: <xsl:call-template name="date"><xsl:with-param name="d" select="$s/ram:BillingSpecifiedPeriod/ram:StartDateTime/udt:DateTimeString"/></xsl:call-template> – <xsl:call-template name="date"><xsl:with-param name="d" select="$s/ram:BillingSpecifiedPeriod/ram:EndDateTime/udt:DateTimeString"/></xsl:call-template></small></xsl:if>
+        <xsl:for-each select="$p/ram:ApplicableProductCharacteristic[normalize-space(ram:Value) != '']"><small><xsl:value-of select="ram:Description"/>[[:]]<xsl:value-of select="ram:Value"/></small></xsl:for-each>
+        <xsl:if test="$a/ram:BuyerOrderReferencedDocument/ram:LineID"><small>[[order-line]][[:]]<xsl:value-of select="$a/ram:BuyerOrderReferencedDocument/ram:LineID"/></small></xsl:if>
+        <xsl:if test="$s/ram:BillingSpecifiedPeriod"><small>[[period]][[:]]<xsl:call-template name="date"><xsl:with-param name="d" select="$s/ram:BillingSpecifiedPeriod/ram:StartDateTime/udt:DateTimeString"/></xsl:call-template> – <xsl:call-template name="date"><xsl:with-param name="d" select="$s/ram:BillingSpecifiedPeriod/ram:EndDateTime/udt:DateTimeString"/></xsl:call-template></small></xsl:if>
         <xsl:for-each select="$s/ram:SpecifiedTradeAllowanceCharge">
           <small>
-            <xsl:choose><xsl:when test="string(ram:ChargeIndicator/udt:Indicator) = 'true'">Zuschlag</xsl:when><xsl:otherwise>Nachlass</xsl:otherwise></xsl:choose>
+            <xsl:choose><xsl:when test="string(ram:ChargeIndicator/udt:Indicator) = 'true'">[[charge]]</xsl:when><xsl:otherwise>[[allowance]]</xsl:otherwise></xsl:choose>
             <xsl:if test="normalize-space(ram:Reason) != ''"><xsl:value-of select="concat(' ', ram:Reason)"/></xsl:if>
             <xsl:if test="ram:CalculationPercent"> (<xsl:call-template name="rate"><xsl:with-param name="v" select="ram:CalculationPercent"/></xsl:call-template>)</xsl:if>
-            <xsl:text>: </xsl:text><xsl:call-template name="amt"><xsl:with-param name="v" select="ram:ActualAmount"/></xsl:call-template>
+            <xsl:text>[[:]]</xsl:text><xsl:call-template name="amt"><xsl:with-param name="v" select="ram:ActualAmount"/></xsl:call-template>
           </small>
         </xsl:for-each>
         <xsl:call-template name="hook-line-description"/>
@@ -301,7 +328,7 @@
       <td><xsl:call-template name="num"><xsl:with-param name="v" select="$q"/></xsl:call-template><xsl:if test="$q/@unitCode"><xsl:text> </xsl:text><xsl:call-template name="unit"><xsl:with-param name="c" select="string($q/@unitCode)"/></xsl:call-template></xsl:if></td>
       <td>
         <xsl:call-template name="price"><xsl:with-param name="v" select="$np/ram:ChargeAmount"/></xsl:call-template>
-        <xsl:if test="string(number($np/ram:BasisQuantity[1])) != 'NaN' and number($np/ram:BasisQuantity[1]) != 1"><small>pro <xsl:call-template name="num"><xsl:with-param name="v" select="$np/ram:BasisQuantity"/></xsl:call-template><xsl:if test="$np/ram:BasisQuantity/@unitCode"><xsl:text> </xsl:text><xsl:call-template name="unit"><xsl:with-param name="c" select="string($np/ram:BasisQuantity/@unitCode)"/></xsl:call-template></xsl:if></small></xsl:if>
+        <xsl:if test="string(number($np/ram:BasisQuantity[1])) != 'NaN' and number($np/ram:BasisQuantity[1]) != 1"><small>[[per]] <xsl:call-template name="num"><xsl:with-param name="v" select="$np/ram:BasisQuantity"/></xsl:call-template><xsl:if test="$np/ram:BasisQuantity/@unitCode"><xsl:text> </xsl:text><xsl:call-template name="unit"><xsl:with-param name="c" select="string($np/ram:BasisQuantity/@unitCode)"/></xsl:call-template></xsl:if></small></xsl:if>
       </td>
       <td><xsl:for-each select="$s/ram:ApplicableTradeTax"><xsl:call-template name="rate"><xsl:with-param name="v" select="ram:RateApplicablePercent"/></xsl:call-template><xsl:if test="normalize-space(ram:CategoryCode) != ''"><small><xsl:value-of select="ram:CategoryCode"/></small></xsl:if></xsl:for-each></td>
       <td><xsl:call-template name="amt"><xsl:with-param name="v" select="$s/ram:SpecifiedTradeSettlementLineMonetarySummation/ram:LineTotalAmount"/></xsl:call-template></td>
@@ -327,19 +354,19 @@
         </p>
       </xsl:if>
       <xsl:for-each select="ram:SpecifiedTaxRegistration/ram:ID">
-        <p><small><xsl:choose><xsl:when test="@schemeID = 'FC'">Steuernummer: </xsl:when><xsl:otherwise>USt-IdNr.: </xsl:otherwise></xsl:choose></small><xsl:value-of select="."/></p>
+        <p><small><xsl:choose><xsl:when test="@schemeID = 'FC'">[[tax-number]][[:]]</xsl:when><xsl:otherwise>[[vat-id]][[:]]</xsl:otherwise></xsl:choose></small><xsl:value-of select="."/></p>
       </xsl:for-each>
       <xsl:for-each select="ram:ID | ram:GlobalID">
-        <p><small>Kennung<xsl:if test="@schemeID"> (<xsl:value-of select="@schemeID"/>)</xsl:if>: </small><xsl:value-of select="."/></p>
+        <p><small>[[identifier]]<xsl:if test="@schemeID"> (<xsl:value-of select="@schemeID"/>)</xsl:if>[[:]]</small><xsl:value-of select="."/></p>
       </xsl:for-each>
-      <xsl:if test="normalize-space(ram:SpecifiedLegalOrganization/ram:ID) != ''"><p><small>Registernummer: </small><xsl:value-of select="ram:SpecifiedLegalOrganization/ram:ID"/></p></xsl:if>
+      <xsl:if test="normalize-space(ram:SpecifiedLegalOrganization/ram:ID) != ''"><p><small>[[register-no]][[:]]</small><xsl:value-of select="ram:SpecifiedLegalOrganization/ram:ID"/></p></xsl:if>
       <xsl:for-each select="ram:URIUniversalCommunication/ram:URIID">
-        <p><small>Elektronische Adresse<xsl:if test="@schemeID"> (<xsl:value-of select="@schemeID"/>)</xsl:if>: </small><xsl:value-of select="."/></p>
+        <p><small>[[e-address]]<xsl:if test="@schemeID"> (<xsl:value-of select="@schemeID"/>)</xsl:if>[[:]]</small><xsl:value-of select="."/></p>
       </xsl:for-each>
       <xsl:for-each select="$ct">
-        <xsl:if test="normalize-space(concat(ram:PersonName, ram:DepartmentName)) != ''"><p><small>Kontakt: </small><xsl:value-of select="normalize-space(concat(ram:PersonName, ' ', ram:DepartmentName))"/></p></xsl:if>
-        <xsl:if test="normalize-space(ram:TelephoneUniversalCommunication/ram:CompleteNumber) != ''"><p><small>Telefon: </small><xsl:value-of select="ram:TelephoneUniversalCommunication/ram:CompleteNumber"/></p></xsl:if>
-        <xsl:if test="normalize-space(ram:EmailURIUniversalCommunication/ram:URIID) != ''"><p><small>E-Mail: </small><xsl:value-of select="ram:EmailURIUniversalCommunication/ram:URIID"/></p></xsl:if>
+        <xsl:if test="normalize-space(concat(ram:PersonName, ram:DepartmentName)) != ''"><p><small>[[contact]][[:]]</small><xsl:value-of select="normalize-space(concat(ram:PersonName, ' ', ram:DepartmentName))"/></p></xsl:if>
+        <xsl:if test="normalize-space(ram:TelephoneUniversalCommunication/ram:CompleteNumber) != ''"><p><small>[[phone]][[:]]</small><xsl:value-of select="ram:TelephoneUniversalCommunication/ram:CompleteNumber"/></p></xsl:if>
+        <xsl:if test="normalize-space(ram:EmailURIUniversalCommunication/ram:URIID) != ''"><p><small>[[email]][[:]]</small><xsl:value-of select="ram:EmailURIUniversalCommunication/ram:URIID"/></p></xsl:if>
       </xsl:for-each>
       <xsl:if test="normalize-space(ram:Description) != ''"><p class="note"><small><xsl:value-of select="ram:Description"/></small></p></xsl:if>
       <xsl:call-template name="hook-party"><xsl:with-param name="role" select="local-name()"/></xsl:call-template>
